@@ -73,20 +73,41 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
     }
 
     internal void SaveProfile(int? point, string name, string address, string? phone, int route, string contract,
-        TariffGroup group, string meter, decimal initial, DateTime effective)
+        TariffGroup group, string meter, decimal initial, DateTime effective, CustomerExtra? extra = null)
     {
         RequireProfileEditor();
         if (name.Length is < 1 or > 100 || address.Length is < 1 or > 250 || phone?.Length > 20)
             throw new InvalidOperationException("Nhập họ tên, địa chỉ và số điện thoại đúng độ dài.");
+        if (extra is not null) ValidateExtra(extra);
         if (point is int id)
         {
-            repository.EditProfile(id, name, address, phone, route);
+            repository.EditProfile(id, name, address, phone, route, extra);
             return;
         }
         if (contract.Length is < 1 or > 30 || meter.Length is < 1 or > 50
             || initial is < 0 or > 999999999.999m || decimal.Round(initial, 3) != initial)
             throw new InvalidOperationException("Kiểm tra mã hợp đồng, serial và chỉ số ban đầu.");
-        repository.CreateProfile(name, address, phone, route, contract, group, meter, initial, effective);
+        repository.CreateProfile(name, address, phone, route, contract, group, meter, initial, effective,
+            extra ?? new(null, null, null, null));
+    }
+
+    private static void ValidateExtra(CustomerExtra extra)
+    {
+        if (extra.IdNumber is { } id && (id.Length != 12 || !id.All(char.IsAsciiDigit)))
+            throw new InvalidOperationException("Số định danh (CCCD) gồm đúng 12 chữ số.");
+        if (extra.Passport is { } passport && (passport.Length is < 6 or > 20 || !passport.All(char.IsAsciiLetterOrDigit)))
+            throw new InvalidOperationException("Số hộ chiếu dài 6–20 ký tự, chỉ gồm chữ và số.");
+        if (extra.BankAccount is { } account && (account.Length is < 6 or > 20 || !account.All(char.IsAsciiDigit)))
+            throw new InvalidOperationException("Số tài khoản ngân hàng gồm 6–20 chữ số.");
+        if ((extra.BankAccount is null) != (extra.Bank is null) || extra.Bank?.Length > 150)
+            throw new InvalidOperationException("Nhập cả số tài khoản và tên ngân hàng, hoặc để trống cả hai.");
+    }
+
+    internal void SetProfileActive(ElectricProfile profile, bool active)
+    {
+        RequireProfileEditor();
+        if (active) repository.ResumePoint(profile.PointId);
+        else repository.StopPoint(profile.PointId);
     }
 
     internal List<MeterReading> Readings()
@@ -131,6 +152,18 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
         repository.TakePayment(session.Id, invoice.Id, amount, method);
     }
 
+    internal (BillingInvoice Invoice, InvoicePrintInfo Info, SellerInfo Seller) InvoiceForPrint(int invoiceId)
+    {
+        RequireRole(Role.Cashier);
+        var invoice = repository.Invoices().SingleOrDefault(i => i.Id == invoiceId)
+            ?? throw new InvalidOperationException("Hóa đơn không còn tồn tại.");
+        if (invoice.PendingAdjustment)
+            throw new InvalidOperationException("Hóa đơn đang chờ duyệt điều chỉnh, chưa in được.");
+        var info = repository.InvoicePrintInfo(invoiceId)
+            ?? throw new InvalidOperationException("Hóa đơn không còn tồn tại.");
+        return (invoice, info, repository.Seller());
+    }
+
     internal List<AdjustmentRequest> Adjustments()
     {
         if (session.Role is not (Role.Clerk or Role.Manager))
@@ -165,6 +198,64 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
     {
         RequireManager();
         return repository.RouteReports();
+    }
+
+    internal int CurrentUserId => session.Id;
+
+    internal List<UserAccount> Accounts()
+    {
+        RequireManager();
+        return repository.Accounts();
+    }
+
+    internal void CreateAccount(string login, string name, Role role, string password)
+    {
+        RequireManager();
+        if (login.Length is < 3 or > 50 || !login.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '.' or '_'))
+            throw new InvalidOperationException("Tên đăng nhập dài 3–50 ký tự, chỉ gồm chữ thường không dấu, số, dấu chấm hoặc gạch dưới.");
+        ValidateAccountName(name);
+        ValidatePassword(password);
+        repository.CreateAccount(login, name, RoleCode(role), AuthenticationService.HashPassword(password));
+    }
+
+    internal void UpdateAccount(UserAccount account, string name, Role role, bool active)
+    {
+        RequireManager();
+        ValidateAccountName(name);
+        repository.UpdateAccount(session.Id, account.Id, name, RoleCode(role), active);
+    }
+
+    internal void ResetPassword(UserAccount account, string password)
+    {
+        RequireManager();
+        ValidatePassword(password);
+        repository.ResetPassword(account.Id, AuthenticationService.HashPassword(password));
+    }
+
+    internal static byte RoleCode(Role role) => role switch
+    {
+        Role.Manager => 1,
+        Role.Reader => 2,
+        Role.Clerk => 3,
+        _ => 4
+    };
+
+    internal static Role RoleOf(byte code) => code switch
+    {
+        1 => Role.Manager,
+        2 => Role.Reader,
+        3 => Role.Clerk,
+        _ => Role.Cashier
+    };
+
+    private static void ValidateAccountName(string name)
+    {
+        if (name.Length is < 1 or > 100) throw new InvalidOperationException("Nhập họ tên, tối đa 100 ký tự.");
+    }
+
+    private static void ValidatePassword(string password)
+    {
+        if (password.Length is < 6 or > 100) throw new InvalidOperationException("Mật khẩu dài từ 6 đến 100 ký tự.");
     }
 
     private void RequireRole(Role required)

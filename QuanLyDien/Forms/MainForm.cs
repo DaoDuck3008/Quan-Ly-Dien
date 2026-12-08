@@ -24,6 +24,7 @@ internal sealed partial class MainForm : Form
         if (role != Role.Reader) AddPage("Hóa đơn", pages.Invoices);
         if (role is Role.Manager or Role.Clerk) AddPage("Điều chỉnh", pages.Adjustments);
         if (role == Role.Manager) AddPage("Báo cáo", pages.Report);
+        if (role == Role.Manager) AddPage("Tài khoản", pages.Accounts);
         logout.Click += (_, _) => { LoggedOut = true; Close(); };
         SelectPage((Button)menu.Controls[0], (Func<GridPage>)menu.Controls[0].Tag!);
     }

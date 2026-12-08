@@ -42,6 +42,14 @@ internal sealed class AuthenticationService(SqlConnectionFactory connections)
         };
     }
 
+    internal static string HashPassword(string password)
+    {
+        const int iterations = 600000;
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, 32);
+        return $"pbkdf2-sha256${iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
+    }
+
     private static bool VerifyPassword(string password, string hash)
     {
         var segments = hash.Split('$');
