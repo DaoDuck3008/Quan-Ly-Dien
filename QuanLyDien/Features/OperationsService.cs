@@ -161,6 +161,12 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
         return repository.Reports();
     }
 
+    internal List<RouteReport> RouteReports()
+    {
+        RequireManager();
+        return repository.RouteReports();
+    }
+
     private void RequireRole(Role required)
     {
         if (session.Role != required)

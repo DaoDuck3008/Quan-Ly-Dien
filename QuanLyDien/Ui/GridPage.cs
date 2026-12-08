@@ -20,6 +20,9 @@ internal sealed partial class GridPage : UserControl
     private bool descending, updating;
     private GridColumn[] columns = [];
 
+    internal event Action<GridRow?>? SelectionChanged;
+    internal GridRow? SelectedRow => displayedRow;
+
     public GridPage()
     {
         InitializeComponent();
@@ -70,6 +73,35 @@ internal sealed partial class GridPage : UserControl
         reset.Click += (_, _) => ResetCriteria();
         filters.Controls.Add(reset);
         Reload();
+    }
+
+    /// <summary>Đặt một khối tổng quan (biểu đồ...) giữa bộ lọc và bảng, chiếm <paramref name="share"/>% chiều cao còn lại.</summary>
+    internal void SetOverview(Control overview, float share)
+    {
+        layout.SuspendLayout();
+        layout.RowCount = 5;
+        layout.RowStyles[2] = new RowStyle(SizeType.Percent, 100 - share);
+        layout.RowStyles.Insert(2, new RowStyle(SizeType.Percent, share));
+        layout.SetRow(footer, 4);
+        layout.SetRow(split, 3);
+        overview.Dock = DockStyle.Fill;
+        overview.Margin = new Padding(0, 0, 0, 8);
+        layout.Controls.Add(overview, 0, 2);
+        layout.ResumeLayout();
+    }
+
+    /// <summary>Chọn dòng đang hiển thị có Item bằng <paramref name="item"/>.</summary>
+    internal bool SelectItem(object item)
+    {
+        foreach (DataGridViewRow row in grid.Rows)
+        {
+            if (row.Tag is GridRow data && Equals(data.Item, item))
+            {
+                grid.CurrentCell = row.Cells[0];
+                return true;
+            }
+        }
+        return false;
     }
 
     internal void FilterColumn(string label, int column) => AddFilter(label, row =>

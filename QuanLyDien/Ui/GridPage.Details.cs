@@ -20,6 +20,7 @@ partial class GridPage
         var row = grid.CurrentRow?.Tag as GridRow;
         if (ReferenceEquals(row, displayedRow) && row is not null) return;
         displayedRow = row;
+        SelectionChanged?.Invoke(row);
         var detail = row?.Details;
         detailTitle.Text = detail?.Title ?? "Chưa chọn bản ghi";
         detailSubtitle.Text = detail?.Subtitle ?? "Chọn một dòng trong bảng để xem chi tiết.";
