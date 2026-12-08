@@ -1,0 +1,4 @@
+name: quanlydien-db
+
+include:
+  - ./database/compose.yaml

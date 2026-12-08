@@ -6,7 +6,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: "Anhduc@123"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-QuanLyDien@123456}"
     ports:
       - "127.0.0.1:${QUANLYDIEN_SQL_PORT:-14333}:1433"
     volumes:
@@ -24,10 +24,13 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: "${MSSQL_SA_PASSWORD:-QuanLyDien@123456}"
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
-    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-l", "10", "-f", "65001", "-i", "/schema.sql"]
+    working_dir: /setup
+    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-l", "10", "-f", "65001", "-i", "init.sql"]
     volumes:
-      - "./schema.sql:/schema.sql:ro"
+      - ".:/setup:ro"
 
 volumes:
   sqlserver-data:

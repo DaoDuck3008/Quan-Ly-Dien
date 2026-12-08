@@ -7,13 +7,11 @@ if (Test-Path -LiteralPath $localFile) {
     Write-Output 'App connection is already configured.'
     return
 }
-if (-not $env:MSSQL_SA_PASSWORD) {
-    throw 'Set MSSQL_SA_PASSWORD to the existing sa password before running this script.'
-}
 $null = Get-Command sqlcmd -ErrorAction Stop
-$password = 'Qld!a1' + [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+$saPassword = $env:MSSQL_SA_PASSWORD ?? 'QuanLyDien@123456'
+$password = '123456'
 $oldPassword = $env:SQLCMDPASSWORD
-$env:SQLCMDPASSWORD = $env:MSSQL_SA_PASSWORD
+$env:SQLCMDPASSWORD = $saPassword
 try {
     @"
 SET NOCOUNT ON;
@@ -21,7 +19,7 @@ SET XACT_ABORT ON;
 IF SUSER_ID(N'quanlydien_app') IS NOT NULL
     THROW 51012, N'Login quanlydien_app already exists. Use its current credentials for the app.', 1;
 BEGIN TRANSACTION;
-CREATE LOGIN [quanlydien_app] WITH PASSWORD = '$password', DEFAULT_DATABASE = [QuanLyDien];
+CREATE LOGIN [quanlydien_app] WITH PASSWORD = '$password', DEFAULT_DATABASE = [QuanLyDien], CHECK_POLICY = OFF;
 CREATE USER [quanlydien_app] FOR LOGIN [quanlydien_app];
 GRANT SELECT ON dbo.NGUOI_DUNG TO [quanlydien_app];
 COMMIT;

@@ -12,7 +12,21 @@ internal sealed class SqlConnectionFactory
             connectionString = File.ReadAllText(local).Trim();
 
         if (string.IsNullOrWhiteSpace(connectionString))
-            throw new InvalidOperationException("Chưa cấu hình kết nối QuanLyDien.");
+        {
+            int port = int.TryParse(Environment.GetEnvironmentVariable("QUANLYDIEN_SQL_PORT"), out int configuredPort)
+                && configuredPort is >= 1 and <= 65535 ? configuredPort : 14333;
+
+            connectionString = new SqlConnectionStringBuilder
+            {
+                DataSource = $"tcp:127.0.0.1,{port}",
+                InitialCatalog = "QuanLyDien",
+                UserID = "quanlydien_app",
+                Password = "123456",
+                Encrypt = true,
+                TrustServerCertificate = true,
+                ConnectTimeout = 5
+            }.ConnectionString;
+        }
 
         return new SqlConnection(connectionString);
     }
