@@ -1,0 +1,33 @@
+name: quanlydien-db
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "Anhduc@123"
+    ports:
+      - "127.0.0.1:${QUANLYDIEN_SQL_PORT:-14333}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 3 -Q 'SET NOCOUNT ON; SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 6s
+      retries: 30
+      start_period: 15s
+
+  schema:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: [init]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
+    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-l", "10", "-f", "65001", "-i", "/schema.sql"]
+    volumes:
+      - "./schema.sql:/schema.sql:ro"
+
+volumes:
+  sqlserver-data:

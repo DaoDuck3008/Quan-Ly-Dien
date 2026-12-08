@@ -1,0 +1,64 @@
+using QuanLyDien.Data.Repositories;
+using QuanLyDien.Domain;
+using QuanLyDien.Ui;
+
+namespace QuanLyDien.Forms;
+
+partial class FeaturePages
+{
+    internal GridPage Customers()
+    {
+        var page = new GridPage("Hồ sơ sử dụng điện",
+            ["Điểm sử dụng", new("Họ tên", Weight: 140), "Địa chỉ", "Tuyến", "Hợp đồng", "Công tơ", new("Trạng thái", Badge: true)],
+            () => operations.Profiles().Select(c =>
+            {
+                var status = c.Active ? "Đang hoạt động" : "Ngừng hoạt động";
+                return new GridRow(c.PointId, [c.PointId, c.Name, c.Address, c.Route, c.Contract, c.Meter, status],
+                    new(c.Name, $"Điểm sử dụng số {c.PointId}", status, null,
+                    [
+                        new("Khách hàng", [new("Họ tên", c.Name), new("Điện thoại", c.Phone)]),
+                        new("Điểm sử dụng", [new("Địa chỉ", c.Address), new("Tuyến", c.Route)]),
+                        new("Hợp đồng", [new("Mã hợp đồng", c.Contract), new("Nhóm giá", c.Group?.ToLabel())]),
+                        new("Công tơ", [new("Serial", c.Meter), new("Chỉ số ban đầu",
+                            c.InitialReading is decimal reading ? $"{reading:0.###} kWh" : null)])
+                    ]),
+                    operations.CanEditProfiles ? [new("Chỉnh sửa", () => EditCustomer(c))] : [],
+                    [new(c.RouteId, c.Route)]);
+            }),
+            operations.CanEditProfiles ? [new("Tạo hồ sơ", () => EditCustomer(null), true)] : []);
+        page.FilterRoutes();
+        page.FilterColumn("Mọi trạng thái", 6);
+        return page;
+    }
+
+    private void EditCustomer(ElectricProfile? customer)
+    {
+        var routes = operations.Routes();
+        if (customer is not null && routes.All(r => r.Id != customer.RouteId))
+            routes.Insert(0, new(customer.RouteId, customer.Route));
+        if (routes.Count == 0)
+        {
+            Notice("Chưa có tuyến ghi điện đang hoạt động.");
+            return;
+        }
+        var fields = new List<Input> { new("Họ tên", customer?.Name ?? ""), new("Địa chỉ sử dụng điện", customer?.Address ?? ""),
+            new("Số điện thoại (không bắt buộc)", customer?.Phone ?? ""),
+            new("Tuyến", customer?.Route ?? "", routes.Select(r => r.Label).ToArray()) };
+        const TariffGroup group = TariffGroup.SinhHoat;
+        var groupLabel = group.ToLabel();
+        if (customer is null)
+            fields.AddRange([new("Mã hợp đồng"), new("Nhóm giá", groupLabel, [groupLabel]), new("Serial công tơ"),
+                new("Chỉ số ban đầu (kWh)", "0"), new("Ngày hiệu lực và lắp đặt (dd/MM/yyyy)", Date(DateTime.Today))]);
+        Edit(customer is null ? "Tạo hồ sơ" : "Chỉnh sửa hồ sơ", fields.ToArray(), values =>
+        {
+            decimal initial = 0;
+            DateTime effective = default;
+            if (customer is null && (!TryDecimal(values[7], out initial) || !ParseDate(values[8], out effective)))
+                return "Kiểm tra chỉ số ban đầu và ngày hiệu lực.";
+            operations.SaveProfile(customer?.PointId, values[0], values[1], values[2].Length == 0 ? null : values[2],
+                routes.Single(r => r.Label == values[3]).Id, customer is null ? values[4] : "",
+                group, customer is null ? values[6] : "", initial, effective);
+            return null;
+        });
+    }
+}

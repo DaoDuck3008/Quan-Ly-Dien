@@ -1,0 +1,241 @@
+using SqlException = Microsoft.Data.SqlClient.SqlException;
+using System.Globalization;
+
+namespace QuanLyDien.Ui;
+
+internal sealed record GridAction(string Label, Action Run, bool Primary = false);
+internal sealed record GridRow(object Item, object?[] Cells, RecordDetails Details, GridAction[] Actions,
+    GridOption[]? Routes = null);
+
+internal sealed partial class GridPage : UserControl
+{
+    private sealed record Filter(ComboBox Control, GridOption All, Func<GridRow, IEnumerable<GridOption>> Options);
+
+    private const int DefaultPageSize = 25;
+    private readonly List<Filter> configuredFilters = [];
+    private Func<IEnumerable<GridRow>>? source;
+    private GridRow[] records = [];
+    private GridRow? displayedRow;
+    private int pageIndex, sortColumn = -1;
+    private bool descending, updating;
+    private GridColumn[] columns = [];
+
+    public GridPage()
+    {
+        InitializeComponent();
+        grid.CurrentCellChanged += (_, _) => { if (!updating) RefreshSelection(); };
+        search.TextChanged += (_, _) => CriteriaChanged();
+        pageSize.SelectedIndexChanged += (_, _) => CriteriaChanged();
+        previous.Click += (_, _) => { pageIndex--; RenderRows(); };
+        next.Click += (_, _) => { pageIndex++; RenderRows(); };
+        grid.ColumnHeaderMouseClick += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Left || e.ColumnIndex < 0) return;
+            descending = sortColumn == e.ColumnIndex && !descending;
+            sortColumn = e.ColumnIndex;
+            CriteriaChanged();
+        };
+        grid.CellPainting += PaintStatusCell;
+        detailStatus.Paint += (_, e) => StatusBadge.Paint(e.Graphics, detailStatus.ClientRectangle,
+            displayedRow?.Details.Status ?? "", Font, false);
+        detailScroll.ClientSizeChanged += (_, _) => ResizeDetail();
+    }
+
+    internal GridPage(string title, GridColumn[] columns, Func<IEnumerable<GridRow>> source, params GridAction[] global) : this()
+    {
+        heading.Text = title;
+        this.columns = columns;
+        foreach (var definition in columns)
+        {
+            var column = new DataGridViewTextBoxColumn
+            {
+                HeaderText = definition.Header,
+                SortMode = DataGridViewColumnSortMode.Programmatic,
+                FillWeight = definition.Badge ? 150 : definition.Weight,
+                MinimumWidth = definition.Badge ? 135 : 67
+            };
+            column.DefaultCellStyle.Format = definition.Format;
+            column.DefaultCellStyle.NullValue = "—";
+            if (definition.Format == "N0")
+                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            grid.Columns.Add(column);
+        }
+        this.source = source;
+        foreach (var action in global)
+            footerActions.Controls.Add(ActionButton(action));
+        var refresh = Theme.Button("Làm mới");
+        refresh.Click += (_, _) => Reload();
+        footerActions.Controls.Add(refresh);
+        var reset = Theme.Button("Đặt lại");
+        reset.Click += (_, _) => ResetCriteria();
+        filters.Controls.Add(reset);
+        Reload();
+    }
+
+    internal void FilterColumn(string label, int column) => AddFilter(label, row =>
+        row.Cells[column] is { } value ? [new(value, FormatValue(value, columns[column].Format))] : []);
+
+    internal void FilterRoutes() => AddFilter("Tất cả tuyến", row => row.Routes ?? []);
+
+    internal void AddFilter(string allLabel, Func<GridRow, IEnumerable<GridOption>> options)
+    {
+        var control = new ComboBox { Width = 142, DropDownWidth = 235, DropDownStyle = ComboBoxStyle.DropDownList,
+            AccessibleName = allLabel };
+        var filter = new Filter(control, new(new object(), allLabel), options);
+        configuredFilters.Add(filter);
+        filters.Controls.Add(control);
+        filters.Controls.SetChildIndex(control, filters.Controls.Count - 2);
+        PopulateFilter(filter);
+        control.SelectedIndexChanged += (_, _) => CriteriaChanged();
+    }
+
+    private void PopulateFilter(Filter filter)
+    {
+        var current = filter.Control.SelectedIndex > 0 ? filter.Control.SelectedItem as GridOption : null;
+        var options = records.SelectMany(filter.Options).DistinctBy(option => option.Key).ToList();
+        if (current is not null && options.All(option => !Equals(option.Key, current.Key)))
+            options.Add(current);
+        filter.Control.BeginUpdate();
+        filter.Control.Items.Clear();
+        filter.Control.Items.Add(filter.All);
+        filter.Control.Items.AddRange(options.OrderBy(option => option.Label, StringComparer.CurrentCultureIgnoreCase).ToArray());
+        filter.Control.SelectedIndex = current is null ? 0 : Enumerable.Range(1, options.Count)
+            .First(index => Equals(((GridOption)filter.Control.Items[index]!).Key, current.Key));
+        filter.Control.EndUpdate();
+    }
+
+    private void ResetCriteria()
+    {
+        updating = true;
+        search.Clear();
+        sortColumn = -1;
+        descending = false;
+        pageSize.SelectedItem = DefaultPageSize;
+        foreach (var filter in configuredFilters)
+        {
+            filter.Control.SelectedIndex = 0;
+            PopulateFilter(filter);
+        }
+        updating = false;
+        CriteriaChanged();
+    }
+
+    private void CriteriaChanged()
+    {
+        if (updating) return;
+        pageIndex = 0;
+        RenderRows();
+    }
+
+    private void Reload()
+    {
+        if (source is null) return;
+        try { records = source().ToArray(); }
+        catch (SqlException)
+        {
+            MessageBox.Show(this, "Không đọc được dữ liệu SQL Server. Kiểm tra kết nối rồi chọn Làm mới.",
+                "EVN", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        updating = true;
+        foreach (var filter in configuredFilters)
+            PopulateFilter(filter);
+        updating = false;
+        RenderRows();
+    }
+
+    private void RenderRows()
+    {
+        var selected = (grid.CurrentRow?.Tag as GridRow)?.Item;
+        string query = search.Text.Trim();
+        var choices = configuredFilters.Where(filter => filter.Control.SelectedIndex > 0)
+            .Select(filter => (filter.Options, ((GridOption)filter.Control.SelectedItem!).Key)).ToArray();
+        IEnumerable<GridRow> matching = records.Where(row =>
+            choices.All(choice => choice.Options(row).Any(option => Equals(option.Key, choice.Key)))
+            && (query.Length == 0 || Matches(row, query)));
+        if (sortColumn >= 0)
+        {
+            var comparer = Comparer<object?>.Create(CompareValues);
+            matching = descending ? matching.OrderByDescending(row => row.Cells[sortColumn], comparer)
+                : matching.OrderBy(row => row.Cells[sortColumn], comparer);
+        }
+        var results = matching.ToArray();
+        int size = pageSize.SelectedItem is int value ? value : DefaultPageSize;
+        int pages = Math.Max(1, (results.Length + size - 1) / size);
+        pageIndex = Math.Clamp(pageIndex, 0, pages - 1);
+
+        updating = true;
+        grid.SuspendLayout();
+        grid.Rows.Clear();
+        DataGridViewRow? match = null;
+        foreach (var row in results.Skip(pageIndex * size).Take(size))
+        {
+            int index = grid.Rows.Add(row.Cells.Select(value => value ?? DBNull.Value).ToArray());
+            var gridRow = grid.Rows[index];
+            gridRow.Tag = row;
+            if (Equals(selected, row.Item)) match = gridRow;
+        }
+        if (grid.Rows.Count > 0)
+            grid.CurrentCell = (match ?? grid.Rows[0]).Cells[0];
+        for (int i = 0; i < grid.Columns.Count; i++)
+            grid.Columns[i].HeaderCell.SortGlyphDirection = i != sortColumn ? SortOrder.None
+                : descending ? SortOrder.Descending : SortOrder.Ascending;
+        grid.ResumeLayout();
+        updating = false;
+
+        count.Text = results.Length == 0 ? "0 bản ghi"
+            : $"{pageIndex * size + 1}–{pageIndex * size + grid.Rows.Count} / {results.Length}";
+        pageNumber.Text = $"Trang {pageIndex + 1}/{pages}";
+        previous.Enabled = pageIndex > 0;
+        next.Enabled = pageIndex + 1 < pages;
+        RefreshSelection();
+    }
+
+    private bool Matches(GridRow row, string query)
+    {
+        var values = row.Cells.Select((value, index) => FormatValue(value, columns[index].Format));
+        var compare = CultureInfo.CurrentCulture.CompareInfo;
+        return values.Concat(row.Details.SearchTerms()).Any(value => value is not null &&
+            compare.IndexOf(value, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+    }
+
+    private static string FormatValue(object? value, string format) => value is IFormattable formatted && format.Length > 0
+        ? formatted.ToString(format, CultureInfo.CurrentCulture)
+        : Convert.ToString(value, CultureInfo.CurrentCulture) ?? "";
+
+    private static int CompareValues(object? left, object? right)
+    {
+        if (left is null) return right is null ? 0 : -1;
+        if (right is null) return 1;
+        if (left is string a && right is string b) return StringComparer.CurrentCultureIgnoreCase.Compare(a, b);
+        return left is IComparable value ? value.CompareTo(right) : 0;
+    }
+
+    private void PaintStatusCell(object? sender, DataGridViewCellPaintingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.ColumnIndex < 0 || !columns[e.ColumnIndex].Badge
+            || e.FormattedValue is not string text || text.Length == 0 || e.Graphics is null) return;
+        e.Paint(e.ClipBounds, e.PaintParts & ~DataGridViewPaintParts.ContentForeground);
+        var bounds = e.CellBounds;
+        bounds.Inflate(-6, -3);
+        StatusBadge.Paint(e.Graphics, bounds, text, e.CellStyle?.Font ?? Font, true);
+        e.Handled = true;
+    }
+
+    private Button ActionButton(GridAction action)
+    {
+        var button = Theme.Button(action.Label, action.Primary);
+        button.Click += (_, _) =>
+        {
+            try { action.Run(); }
+            catch (SqlException)
+            {
+                MessageBox.Show(this, "Không đọc được dữ liệu SQL Server cho thao tác này.",
+                    "EVN", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            Reload();
+        };
+        return button;
+    }
+}
