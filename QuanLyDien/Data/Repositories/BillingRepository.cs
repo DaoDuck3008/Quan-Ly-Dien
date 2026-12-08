@@ -127,4 +127,31 @@ partial class OperationsRepository
         ORDER BY p.Nam DESC, p.Thang DESC
         """, r => new PeriodReport(new(r.GetInt16(0), r.GetByte(1), 1), r.GetDateTime(2), r.GetDateTime(3),
             r.GetInt32(4), r.GetInt32(5), r.GetInt32(6), r.GetDecimal(7), r.GetDecimal(8), r.GetDecimal(9)));
+    internal List<RouteReport> RouteReports() => Query("""
+        WITH meters AS (
+            SELECT PeriodID, RouteID, MIN(Tuyen) AS Route, COUNT(*) AS Total, COUNT(ReadingID) AS Recorded
+            FROM dbo.V_KY_CONG_TO GROUP BY PeriodID, RouteID
+        ), bills AS (
+            SELECT i.PeriodID, d.RouteID, COUNT(*) AS Total, SUM(r.ChiSoCuoiKy - r.ChiSoDauKy) AS Usage,
+                SUM(i.TongTien) AS Amount
+            FROM dbo.HOA_DON i
+            JOIN dbo.CHI_SO_CONG_TO r ON r.ID = i.ReadingID
+            JOIN dbo.DIEM_SU_DUNG d ON d.ID = i.PointID
+            GROUP BY i.PeriodID, d.RouteID
+        ), receipts AS (
+            SELECT i.PeriodID, d.RouteID, SUM(t.SoTien) AS Amount
+            FROM dbo.GIAO_DICH_THU t
+            JOIN dbo.HOA_DON i ON i.ID = t.InvoiceID
+            JOIN dbo.DIEM_SU_DUNG d ON d.ID = i.PointID
+            GROUP BY i.PeriodID, d.RouteID
+        )
+        SELECT p.Nam, p.Thang, m.Route, m.Recorded, m.Total, COALESCE(b.Total, 0), COALESCE(b.Usage, 0),
+            COALESCE(b.Amount, 0), COALESCE(t.Amount, 0)
+        FROM dbo.KY_GHI_DIEN p
+        JOIN meters m ON m.PeriodID = p.ID
+        LEFT JOIN bills b ON b.PeriodID = p.ID AND b.RouteID = m.RouteID
+        LEFT JOIN receipts t ON t.PeriodID = p.ID AND t.RouteID = m.RouteID
+        ORDER BY p.Nam DESC, p.Thang DESC, m.Route
+        """, r => new RouteReport(new(r.GetInt16(0), r.GetByte(1), 1), r.GetString(2), r.GetInt32(3), r.GetInt32(4),
+            r.GetInt32(5), r.GetDecimal(6), r.GetDecimal(7), r.GetDecimal(8)));
 }

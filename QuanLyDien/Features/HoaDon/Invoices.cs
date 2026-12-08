@@ -41,12 +41,35 @@ partial class FeaturePages
     private GridAction[] InvoiceActions(BillingInvoice invoice)
     {
         if (invoice.PendingAdjustment) return [];
-        if (role == Role.Cashier && invoice.Balance > 0) return [new("Thu tiền", () => Pay(invoice), true)];
+        if (role == Role.Cashier)
+            return invoice.Balance > 0
+                ? [new("Thu tiền", () => Pay(invoice), true), new("In hóa đơn", () => PrintInvoice(invoice.Id))]
+                : [new("In hóa đơn", () => PrintInvoice(invoice.Id), true)];
         if (role == Role.Clerk && invoice.Paid == 0) return [new("Yêu cầu điều chỉnh", () => RequestAdjustment(invoice), true)];
         return [];
     }
 
-    private void Pay(BillingInvoice invoice) => Edit($"Thu tiền · {invoice.Code}",
+    private void PrintInvoice(int invoiceId)
+    {
+        try
+        {
+            var (invoice, info, seller) = operations.InvoiceForPrint(invoiceId);
+            InvoicePrinter.Preview(owner, invoice, info, seller);
+        }
+        catch (InvalidOperationException error) { Notice(error.Message); }
+        catch (System.Drawing.Printing.InvalidPrinterException)
+        {
+            Notice("Máy chưa cài máy in nào. Hãy cài máy in hoặc bật Microsoft Print to PDF rồi thử lại.");
+        }
+    }
+
+    private void Pay(BillingInvoice invoice)
+    {
+        if (TakePaymentDialog(invoice) && Confirm($"Đã ghi nhận thu tiền {invoice.Code}. In hóa đơn cho khách hàng?"))
+            PrintInvoice(invoice.Id);
+    }
+
+    private bool TakePaymentDialog(BillingInvoice invoice) => Edit($"Thu tiền · {invoice.Code}",
         [new("Số tiền thu (đ)", invoice.Balance.ToString("0")), new("Hình thức", "Tiền mặt", ["Tiền mặt", "Chuyển khoản"])],
         values =>
         {

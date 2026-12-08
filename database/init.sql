@@ -6,3 +6,5 @@
 :r ./configure-app.sql
 :r ./phase2-permissions.sql
 :r ./phase3.sql
+:r ./phase4-accounts.sql
+:r ./phase5-invoice-info.sql

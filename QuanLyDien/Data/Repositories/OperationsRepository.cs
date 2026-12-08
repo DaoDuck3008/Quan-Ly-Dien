@@ -10,7 +10,9 @@ internal sealed record BillingPeriod(int Id, DateTime Month, DateTime Start, Dat
 internal sealed record TariffRate(int Level, decimal From, decimal? To, decimal Price);
 internal sealed record RatingPlan(int Id, string Name, TariffGroup Group, DateTime Start, DateTime? End, decimal Tax, List<TariffRate> Rates);
 internal sealed record ElectricProfile(int PointId, string Name, string Address, int RouteId, string Route, string Contract,
-    TariffGroup? Group, string Meter, decimal? InitialReading, string? Phone, bool Active);
+    TariffGroup? Group, string Meter, decimal? InitialReading, string? Phone, bool Active,
+    string CustomerCode = "", CustomerExtra? Extra = null);
+internal sealed record CustomerExtra(string? IdNumber, string? Passport, string? BankAccount, string? Bank);
 
 internal sealed partial class OperationsRepository(SqlConnectionFactory connections)
 {

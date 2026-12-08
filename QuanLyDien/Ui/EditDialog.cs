@@ -1,6 +1,6 @@
 namespace QuanLyDien.Ui;
 
-internal sealed record Input(string Label, string Value = "", string[]? Choices = null);
+internal sealed record Input(string Label, string Value = "", string[]? Choices = null, bool Secret = false);
 
 internal sealed partial class EditDialog : Form
 {
@@ -23,7 +23,7 @@ internal sealed partial class EditDialog : Form
                 editor = combo;
             }
             else
-                editor = new TextBox { Text = input.Value, BorderStyle = BorderStyle.FixedSingle };
+                editor = new TextBox { Text = input.Value, BorderStyle = BorderStyle.FixedSingle, UseSystemPasswordChar = input.Secret };
             editor.Width = 420;
             editor.Margin = new Padding(0, 2, 0, 10);
             form.fields.Controls.Add(new Label { Text = input.Label, AutoSize = true, Margin = Padding.Empty });

@@ -9,8 +9,11 @@ partial class GridPage
     private Button previous = null!, next = null!;
     private Label detailTitle = null!, detailSubtitle = null!;
     private Panel detailStatus = null!, detailScroll = null!;
-    private TableLayoutPanel detailStack = null!;
+    private Panel detailStack = null!;
     private FlowLayoutPanel filters = null!, footerActions = null!, selectionActions = null!;
+    private TableLayoutPanel layout = null!;
+    private SplitContainer split = null!;
+    private Panel footer = null!;
 
     private void InitializeComponent()
     {
@@ -41,9 +44,7 @@ partial class GridPage
             TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
         detailStatus = new Panel { Dock = DockStyle.Top, Height = 35, Padding = new Padding(0, 0, 0, 5), Visible = false };
 
-        detailStack = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Location = new Point(15, 10), Padding = new Padding(0, 0, 0, 12) };
-        detailStack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        detailStack = new Panel { Location = new Point(15, 10), Padding = new Padding(0, 0, 0, 12) };
         detailScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         detailScroll.Controls.Add(detailStack);
         header.Controls.AddRange([detailTitle, detailSubtitle]);
@@ -53,7 +54,7 @@ partial class GridPage
             Padding = new Padding(10, 5, 7, 5), BackColor = Theme.Canvas, Visible = false };
         side.Controls.AddRange([detailScroll, selectionActions, statusStrip, header]);
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, Size = new Size(1000, 400),
+        split = new SplitContainer { Dock = DockStyle.Fill, Size = new Size(1000, 400),
             Panel1MinSize = 345, Panel2MinSize = 260, SplitterDistance = 675, SplitterWidth = 8,
             FixedPanel = FixedPanel.Panel2, BackColor = Theme.Border };
         bool userSized = false;
@@ -78,10 +79,10 @@ partial class GridPage
         var pager = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, WrapContents = false, Padding = new Padding(0, 2, 0, 0) };
         pager.Controls.AddRange([count, previous, pageNumber, next, pageSize, FooterLabel(85, "dòng/trang")]);
         footerActions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
-        var footer = new Panel { Dock = DockStyle.Fill };
+        footer = new Panel { Dock = DockStyle.Fill };
         footer.Controls.AddRange([footerActions, pager]);
 
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18, 8, 18, 9),
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18, 8, 18, 9),
             ColumnCount = 1, RowCount = 4 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
