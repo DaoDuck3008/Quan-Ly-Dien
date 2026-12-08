@@ -27,29 +27,45 @@ partial class GridPage
         detailStatus.Visible = !string.IsNullOrWhiteSpace(detail?.Status);
         detailStatus.Invalidate();
 
-        detailStack.SuspendLayout();
-        foreach (Control control in detailStack.Controls.Cast<Control>().ToArray())
-            control.Dispose();
-        detailStack.RowStyles.Clear();
-        detailStack.RowCount = 0;
-
-        if (detail?.Highlight is { } highlight)
+        // Dựng toàn bộ khung chi tiết trong một lần: tắt vẽ và tạm dừng bố cục cho đến khi xong,
+        // để các bảng lồng nhau không phải tính lại kích thước sau mỗi Label được thêm vào.
+        using (new RedrawSuspension(detailScroll))
         {
-            var card = DetailLayout(100);
-            card.BackColor = Theme.Canvas;
-            card.Padding = new Padding(12, 8, 12, 8);
-            card.Margin = new Padding(0, 0, 0, 12);
-            AddDetailLabel(card, highlight.Label, 0, 0, Theme.Muted);
-            AddDetailLabel(card, highlight.Value, 0, 1, Theme.Blue, highlightFont);
-            detailStack.Controls.Add(card, 0, detailStack.RowCount++);
-        }
+            stacking = true;
+            var old = detailStack.Controls.Cast<Control>().ToArray();
+            detailStack.Controls.Clear();
+            foreach (Control control in old)
+                control.Dispose();
+            detailStack.Width = DetailWidth();
 
-        if (detail is not null)
-            foreach (var section in detail.Sections)
-                detailStack.Controls.Add(BuildSection(section), 0, detailStack.RowCount++);
-        detailStack.ResumeLayout();
-        detailScroll.AutoScrollPosition = Point.Empty;
-        ResizeDetail();
+            var blocks = new List<TableLayoutPanel>();
+            if (detail?.Highlight is { } highlight)
+            {
+                var card = DetailLayout(100);
+                card.BackColor = Theme.Canvas;
+                card.Padding = new Padding(12, 8, 12, 8);
+                card.Margin = new Padding(0, 0, 0, 12);
+                AddDetailLabel(card, highlight.Label, 0, 0, Theme.Muted);
+                AddDetailLabel(card, highlight.Value, 0, 1, Theme.Blue, highlightFont);
+                blocks.Add(card);
+            }
+            if (detail is not null)
+                foreach (var section in detail.Sections)
+                    blocks.Add(BuildSection(section));
+
+            foreach (var block in blocks)
+            {
+                // Khối được xếp tay theo chiều dọc; ghim độ rộng để nó chỉ tự tính chiều cao.
+                block.Dock = DockStyle.None;
+                PinWidth(block);
+                ResumeDetailLayout(block);
+                detailStack.Controls.Add(block);
+                block.SizeChanged += (_, _) => StackDetail();
+            }
+            stacking = false;
+            StackDetail();
+            detailScroll.AutoScrollPosition = Point.Empty;
+        }
 
         foreach (Control control in selectionActions.Controls.Cast<Control>().ToArray())
             control.Dispose();
@@ -59,9 +75,46 @@ partial class GridPage
         selectionActions.Visible = selectionActions.Controls.Count > 0;
     }
 
+    private bool stacking;
+
+    private int DetailWidth() => Math.Max(1, detailScroll.ClientSize.Width - 30 - SystemInformation.VerticalScrollBarWidth);
+
+    private void PinWidth(Control block)
+    {
+        int width = Math.Max(1, detailStack.Width - detailStack.Padding.Horizontal - block.Margin.Horizontal);
+        if (block.MinimumSize.Width == width && block.MaximumSize.Width == width) return;
+        block.MinimumSize = new Size(width, 0);
+        block.MaximumSize = new Size(width, 0);
+    }
+
+    /// <summary>
+    /// Xếp các khối chi tiết từ trên xuống theo chiều cao mà mỗi khối tự tính.
+    /// Khung tổng không tự đo lại nội dung, nên không phải đo lại toàn bộ chữ bên trong mỗi lần.
+    /// </summary>
+    private void StackDetail()
+    {
+        if (stacking) return;
+        stacking = true;
+        int y = detailStack.Padding.Top;
+        foreach (Control block in detailStack.Controls)
+        {
+            PinWidth(block);
+            y += block.Margin.Top;
+            var location = new Point(detailStack.Padding.Left + block.Margin.Left, y);
+            if (block.Location != location) block.Location = location;
+            y += block.Height + block.Margin.Bottom;
+        }
+        int height = y + detailStack.Padding.Bottom;
+        if (detailStack.Height != height) detailStack.Height = height;
+        stacking = false;
+    }
+
     private void ResizeDetail()
     {
-        detailStack.Width = Math.Max(1, detailScroll.ClientSize.Width - 30 - SystemInformation.VerticalScrollBarWidth);
+        int width = DetailWidth();
+        if (detailStack.Width == width) return;
+        detailStack.Width = width;
+        StackDetail();
     }
 
     private TableLayoutPanel BuildSection(DetailSection section)
@@ -100,10 +153,21 @@ partial class GridPage
     {
         var panel = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = widths.Length, Margin = new Padding(0, 0, 0, 13) };
+        // Bố cục được bật lại một lần trong ResumeDetailLayout, sau khi đã thêm hết Label.
+        panel.SuspendLayout();
         foreach (float width in widths)
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
         panel.SizeChanged += (_, _) => ResizeLabels(panel);
         return panel;
+    }
+
+    /// <summary>Bật lại bố cục cho một khối và các bảng con của nó, từ trong ra ngoài.</summary>
+    private static void ResumeDetailLayout(TableLayoutPanel panel)
+    {
+        foreach (var child in panel.Controls.OfType<TableLayoutPanel>())
+            ResumeDetailLayout(child);
+        panel.ResumeLayout(false);
+        panel.PerformLayout();
     }
 
     private static Label AddDetailLabel(TableLayoutPanel layout, string? text, int column, int row, Color color,
@@ -124,7 +188,10 @@ partial class GridPage
     private static void ResizeLabels(TableLayoutPanel layout)
     {
         int width = layout.ClientSize.Width - layout.Padding.Horizontal;
-        if (width <= 0) return;
+        // Chiều cao đổi (do chữ xuống dòng) cũng gọi SizeChanged, nhưng độ rộng tối đa của Label
+        // chỉ phụ thuộc chiều ngang; bỏ qua để không tạo vòng tính lại bố cục.
+        if (width <= 0 || layout.Tag is int last && last == width) return;
+        layout.Tag = width;
         foreach (Label label in layout.Controls.OfType<Label>())
         {
             int column = layout.GetColumn(label);
@@ -132,7 +199,33 @@ partial class GridPage
             float percent = 0;
             for (int i = column; i < column + span; i++)
                 percent += layout.ColumnStyles[i].Width;
-            label.MaximumSize = new Size(Math.Max(1, (int)(width * percent / 100) - label.Margin.Horizontal - 2), 0);
+            var size = new Size(Math.Max(1, (int)(width * percent / 100) - label.Margin.Horizontal - 2), 0);
+            if (label.MaximumSize != size)
+                label.MaximumSize = size;
         }
+    }
+
+    /// <summary>Tắt vẽ lại một control trong lúc dựng nội dung, rồi vẽ một lần khi xong.</summary>
+    private sealed class RedrawSuspension : IDisposable
+    {
+        private const int SetRedraw = 0x000B;
+        private readonly Control control;
+
+        internal RedrawSuspension(Control control)
+        {
+            this.control = control;
+            if (control.IsHandleCreated)
+                SendMessage(control.Handle, SetRedraw, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        public void Dispose()
+        {
+            if (!control.IsHandleCreated) return;
+            SendMessage(control.Handle, SetRedraw, (IntPtr)1, IntPtr.Zero);
+            control.Invalidate(true);
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
     }
 }

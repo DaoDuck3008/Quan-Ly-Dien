@@ -9,7 +9,7 @@ partial class GridPage
     private Button previous = null!, next = null!;
     private Label detailTitle = null!, detailSubtitle = null!;
     private Panel detailStatus = null!, detailScroll = null!;
-    private TableLayoutPanel detailStack = null!;
+    private Panel detailStack = null!;
     private FlowLayoutPanel filters = null!, footerActions = null!, selectionActions = null!;
     private TableLayoutPanel layout = null!;
     private SplitContainer split = null!;
@@ -44,9 +44,7 @@ partial class GridPage
             TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
         detailStatus = new Panel { Dock = DockStyle.Top, Height = 35, Padding = new Padding(0, 0, 0, 5), Visible = false };
 
-        detailStack = new TableLayoutPanel { ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Location = new Point(15, 10), Padding = new Padding(0, 0, 0, 12) };
-        detailStack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        detailStack = new Panel { Location = new Point(15, 10), Padding = new Padding(0, 0, 0, 12) };
         detailScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         detailScroll.Controls.Add(detailStack);
         header.Controls.AddRange([detailTitle, detailSubtitle]);
