@@ -44,6 +44,32 @@ internal static class BusinessSmoke
         var route = clerk.Routes().First();
         Check(true, "Login with all four roles");
 
+        foreach (var role in new[] { Role.Manager, Role.Reader, Role.Clerk, Role.Cashier })
+        {
+            var login = "smoke_" + role.ToString().ToLowerInvariant();
+            manager.CreateAccount(login, "Nhân viên mẫu " + role, role, "123456");
+            var account = manager.Accounts().Single(a => a.Login == login);
+            Check(account.Active && account.RoleCode == OperationsService.RoleCode(role), "Create account with role " + role);
+            Check(auth.SignInAsync(login, "123456", CancellationToken.None).GetAwaiter().GetResult()?.Role == role,
+                "New account can log in as " + role);
+        }
+        var testAccount = manager.Accounts().Single(a => a.Login == "smoke_reader");
+        Rejected(() => manager.CreateAccount(testAccount.Login, "Duplicate", Role.Reader, "123456"), 51301, "Duplicate account gives a business error");
+        manager.UpdateAccount(testAccount, "Đã đổi tên", Role.Clerk, false);
+        var editedAccount = manager.Accounts().Single(a => a.Id == testAccount.Id);
+        Check(editedAccount.Name == "Đã đổi tên" && editedAccount.RoleCode == 3 && !editedAccount.Active,
+            "Update account name, role and active state");
+        Check(auth.SignInAsync(testAccount.Login, "123456", CancellationToken.None).GetAwaiter().GetResult() is null,
+            "Locked account cannot log in");
+        manager.UpdateAccount(editedAccount, editedAccount.Name, Role.Reader, true);
+        manager.ResetPassword(editedAccount, "654321");
+        Check(auth.SignInAsync(testAccount.Login, "123456", CancellationToken.None).GetAwaiter().GetResult() is null
+            && auth.SignInAsync(testAccount.Login, "654321", CancellationToken.None).GetAwaiter().GetResult()?.Role == Role.Reader,
+            "Reset password replaces old password and preserves account role");
+        Check(FeaturePages.SqlSaveError(229).Contains("quyền") && FeaturePages.SqlSaveError(208).Contains("Cấu trúc")
+            && FeaturePages.SqlSaveError(2628).Contains("độ dài") && FeaturePages.SqlSaveError(12345).Contains("12345"),
+            "SQL save messages distinguish permissions, schema, length and unexpected errors");
+
         // Exercise the real profile dialog and verify an explicit route is required.
         using (var owner = new MainForm())
         using (var timer = new System.Windows.Forms.Timer { Interval = 100 })

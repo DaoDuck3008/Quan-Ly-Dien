@@ -32,7 +32,7 @@ internal sealed partial class EditDialog : Form
             form.fields.Controls.Add(editor);
             form.editors.Add(editor);
         }
-        form.ClientSize = new Size(475, Math.Min(620, 125 + inputs.Length * 62));
+        form.ClientSize = new Size(475, Math.Min(620, 161 + inputs.Length * 62));
         form.saveButton.Click += (_, _) =>
         {
             for (int i = 0; i < inputs.Length; i++)

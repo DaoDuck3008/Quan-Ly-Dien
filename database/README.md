@@ -8,6 +8,12 @@ Chạy lại `docker compose run --rm schema` từ thư mục gốc để cập 
 
 Biểu giá của hóa đơn được chọn theo nhóm giá hợp đồng và ngày kết thúc kỳ ghi. Khi duyệt điều chỉnh, hệ thống tính lại theo biểu giá đã lưu trên hóa đơn.
 
+## Tạo, sửa tài khoản hoặc đặt lại mật khẩu không lưu được
+
+Nếu vẫn đọc được danh sách nhưng SQL báo lỗi 229 khi lưu, kiểm tra quyền của tài khoản SQL ứng dụng. `phase4-accounts.sql` cấp quyền INSERT và UPDATE các cột cần thiết trên bảng `NGUOI_DUNG`. Database cũ chưa chạy script này có thể đăng nhập và xem danh sách bình thường nhưng không tạo, sửa tài khoản hay đặt lại mật khẩu được.
+
+Chạy `docker compose run --rm schema` để áp dụng đầy đủ các bản cập nhật, hoặc chạy riêng `phase4-accounts.sql` bằng sqlcmd. Script chỉ bổ sung quyền, không đổi mật khẩu hay dữ liệu tài khoản hiện có.
+
 ## Bộ dữ liệu vận hành Cầu Giấy
 
 `seed.sql` nạp 120 hộ sinh hoạt giả lập trong ba kỳ 09, 10 và 11/2026, chia theo 6 tuyến ở khu vực Cầu Giấy cũ. Tên và chi tiết địa chỉ được tạo cho bài tập. Các số điện thoại được che một phần. Hai kỳ đầu có đủ chỉ số và hóa đơn. Kỳ tháng 11 có hồ sơ chưa ghi, chờ xác nhận, bị trả lại và đã lập hóa đơn, kèm các tình huống thu tiền và điều chỉnh.

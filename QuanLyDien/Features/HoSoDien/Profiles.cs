@@ -10,11 +10,11 @@ partial class FeaturePages
     {
         var page = new GridPage("Hồ sơ sử dụng điện",
             "mã khách hàng, mã hợp đồng, mã công tơ",
-            ["Điểm sử dụng", new("Họ tên", Weight: 140), "Địa chỉ", "Tuyến", "Hợp đồng", "Công tơ", new("Trạng thái", Weight: 135, Badge: true)],
+            ["Hợp đồng", new("Họ tên", Weight: 140), "Địa chỉ", "Tuyến", "Công tơ", new("Trạng thái", Weight: 135, Badge: true)],
             () => operations.Profiles().Select(c =>
             {
                 var status = c.Active ? "Đang hoạt động" : "Ngừng hoạt động";
-                return new GridRow(c.PointId, [c.PointId, c.Name, c.Address, c.Route, c.Contract, c.Meter, status],
+                return new GridRow(c.PointId, [c.Contract, c.Name, c.Address, c.Route, c.Meter, status],
                     new(c.Name, $"Điểm sử dụng số {c.PointId}", status, null,
                     [
                         new("Khách hàng", [new("Mã khách hàng", c.CustomerCode), new("Họ tên", c.Name), new("Điện thoại", c.Phone),
@@ -33,7 +33,7 @@ partial class FeaturePages
             }),
             operations.CanEditProfiles ? [new("Tạo hồ sơ", () => EditCustomer(null), true)] : []);
         page.FilterRoutes();
-        page.FilterColumn("Mọi trạng thái", 6);
+        page.FilterColumn("Mọi trạng thái", 5);
         return page;
     }
 

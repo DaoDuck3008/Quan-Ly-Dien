@@ -23,7 +23,7 @@ partial class EditDialog
             FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
         var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 48, FlowDirection = FlowDirection.RightToLeft,
             Padding = new Padding(0, 0, 14, 0) };
-        message = new Label { Dock = DockStyle.Bottom, Height = 28, ForeColor = Color.Firebrick, Padding = new Padding(20, 0, 0, 0) };
+        message = new Label { Dock = DockStyle.Bottom, Height = 64, ForeColor = Color.Firebrick, Padding = new Padding(20, 0, 20, 0) };
         saveButton = Theme.Button("Lưu", true);
         var cancel = Theme.Button("Hủy");
         cancel.DialogResult = DialogResult.Cancel;
