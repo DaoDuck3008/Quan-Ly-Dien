@@ -1,0 +1,138 @@
+using System.Globalization;
+using System.Reflection;
+using Microsoft.Data.SqlClient;
+using QuanLyDien.Data;
+using QuanLyDien.Data.Repositories;
+using QuanLyDien.DemoData;
+using QuanLyDien.Domain;
+using QuanLyDien.Features;
+using QuanLyDien.Features.DangNhap;
+using QuanLyDien.Forms;
+using QuanLyDien.Ui;
+
+internal static class BusinessSmoke
+{
+    static void Check(bool ok, string name)
+    {
+        if (!ok) throw new Exception(name);
+        Console.WriteLine("PASS " + name);
+    }
+    static void Rejected(Action action, int number, string name)
+    {
+        try { action(); }
+        catch (SqlException e) when (e.Number == number) { Check(true, name); return; }
+        throw new Exception("Expected rejection: " + name);
+    }
+    [STAThread]
+    static void Main()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("vi-VN");
+        ApplicationConfiguration.Initialize();
+        var cs = Environment.GetEnvironmentVariable("QUANLYDIEN_CONNECTION_STRING") ?? "";
+        if (!new SqlConnectionStringBuilder(cs).InitialCatalog.StartsWith("QuanLyDien_Smoke_"))
+            throw new Exception("Tests require a disposable QuanLyDien_Smoke_* database.");
+        var factory = new SqlConnectionFactory();
+        var repo = new OperationsRepository(factory);
+        var auth = new AuthenticationService(factory);
+        OperationsService Service(string login) => new(repo,
+            auth.SignInAsync(login, "123456", CancellationToken.None).GetAwaiter().GetResult()
+            ?? throw new Exception("Cannot sign in: " + login));
+        var manager = Service("quanly");
+        var clerk = Service("nghiepvu");
+        var reader = Service("ghidien");
+        var cashier = Service("thungan");
+        var route = clerk.Routes().First();
+        Check(true, "Login with all four roles");
+
+        // Exercise the real profile dialog and verify an explicit route is required.
+        using (var owner = new MainForm())
+        using (var timer = new System.Windows.Forms.Timer { Interval = 100 })
+        {
+            Exception? failure = null;
+            timer.Tick += (_, _) =>
+            {
+                if (Application.OpenForms.OfType<EditDialog>().FirstOrDefault() is not { } dialog) return;
+                timer.Stop();
+                try
+                {
+                    var fields = (FlowLayoutPanel)typeof(EditDialog).GetField("fields", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog)!;
+                    var combo = fields.Controls.OfType<ComboBox>().Single(c => c.AccessibleName == "Tuyến ghi điện");
+                    Check(combo.Items.Count > 0 && combo.SelectedIndex == -1, "Profile dialog exposes route choices without silently choosing the first route");
+                    Check(combo.Bounds.IntersectsWith(fields.ClientRectangle), "Route selector is inside the initial visible form area");
+                    var save = (Button)typeof(EditDialog).GetField("saveButton", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog)!;
+                    save.PerformClick();
+                    var message = (Label)typeof(EditDialog).GetField("message", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog)!;
+                    Check(message.Text.Contains("tuyến ghi điện") && dialog.DialogResult == DialogResult.None, "Saving without a route gives a route validation message");
+                    combo.SelectedIndex = 0;
+                    Check(combo.Text == route.Label, "Route selection returns the expected label");
+                }
+                catch (Exception e) { failure = e; }
+                finally { dialog.Close(); }
+            };
+            timer.Start();
+            var pages = new FeaturePages(owner, Role.Clerk, clerk);
+            typeof(FeaturePages).GetMethod("EditCustomer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(pages, [null]);
+            if (failure is not null) throw failure;
+        }
+
+        clerk.SaveProfile(null, "Smoke Customer", "Smoke Address", null, route.Id, "SMOKE-CONTRACT",
+            TariffGroup.SinhHoat, "SMOKE-METER", 100, new DateTime(2026, 12, 9));
+        var profile = clerk.Profiles().Single(p => p.Meter == "SMOKE-METER");
+        Check(profile.RouteId == route.Id && profile.InitialReading == 100, "Create profile preserves selected route and initial reading");
+        Check(!reader.Readings().Any(r => r.Serial == "SMOKE-METER"), "New meter does not leak into periods before installation");
+        manager.CreatePeriod(new(2026, 12, 1), new(2026, 12, 31));
+        manager.CreatePeriod(new(2027, 1, 1), new(2027, 1, 31));
+        var december = manager.Periods().Single(p => p.Month == new DateTime(2026, 12, 1));
+        var january = manager.Periods().Single(p => p.Month == new DateTime(2027, 1, 1));
+        Check(!reader.Readings().Any(r => r.Serial == "SMOKE-METER"), "Reader cannot see unassigned new period");
+        manager.Assign(december.Id, route.Id, reader.CurrentUserId);
+        manager.Assign(january.Id, route.Id, reader.CurrentUserId);
+        MeterReading Reading(int period) => reader.Readings().Single(r => r.Serial == "SMOKE-METER" && r.PeriodId == period);
+        Check(Reading(december.Id).Status == ReadingStatus.New && Reading(december.Id).Start == 100,
+            "Assigned new profile appears as unrecorded with initial reading");
+        Rejected(() => reader.RecordReading(Reading(december.Id), 99, ""), 51204, "Reject end reading below initial reading");
+        reader.RecordReading(Reading(december.Id), 145, "test");
+        Check(Reading(december.Id).Status == ReadingStatus.Pending, "Recorded reading awaits review");
+        Rejected(() => reader.RecordReading(Reading(january.Id), 200, ""), 51203, "Block next period until previous reading is confirmed");
+        clerk.ReviewReading(Reading(december.Id), false, "Check meter");
+        Check(Reading(december.Id).Status == ReadingStatus.Returned, "Clerk can return reading");
+        reader.RecordReading(Reading(december.Id), 150, "corrected");
+        clerk.ReviewReading(Reading(december.Id), true);
+        BillingInvoice Invoice() => clerk.Invoices().Single(i => i.Contract == "SMOKE-CONTRACT");
+        Check(Invoice().Lines.Sum(l => l.Usage) == 50 && Invoice().Total == Invoice().Subtotal + Invoice().Tax,
+            "Approval creates invoice with correct usage and totals");
+        Check(Reading(january.Id).Start == 150, "Next period starts from confirmed previous end reading");
+        clerk.RequestAdjustment(Invoice(), 140, "Wrong recorded number");
+        Rejected(() => reader.RecordReading(Reading(january.Id), 200, ""), 51224,
+            "Pending previous adjustment cannot be stranded by recording next period");
+        Rejected(() => cashier.TakePayment(Invoice(), 1, "Tiền mặt"), 51213, "Block payment while adjustment is pending");
+        var request = manager.Adjustments().Single(a => a.InvoiceId == Invoice().Id && a.Status == AdjustmentStatus.Pending);
+        manager.ReviewAdjustment(request, true);
+        Check(Invoice().Lines.Sum(l => l.Usage) == 40 && Reading(january.Id).Start == 140,
+            "Approved adjustment recalculates invoice and next initial reading");
+        var amount = Invoice().Total;
+        cashier.TakePayment(Invoice(), 1, "Tiền mặt");
+        Check(Invoice().Paid == 1 && Invoice().Balance == amount - 1, "Partial payment preserves correct balance");
+        Rejected(() => clerk.RequestAdjustment(Invoice(), 130, "Already paid"), 51215, "Reject adjustment after payment");
+        cashier.TakePayment(Invoice(), Invoice().Balance, "Chuyển khoản");
+        Check(Invoice().Balance == 0 && Invoice().Payments.Sum(p => p.Amount) == amount, "Full payment settles invoice without duplicating invoice lines");
+        reader.RecordReading(Reading(january.Id), 140, "No usage");
+        clerk.ReviewReading(Reading(january.Id), true);
+        var zero = clerk.Invoices().Single(i => i.Contract == "SMOKE-CONTRACT" && i.Month.Month == 1);
+        Check(zero.Total == 0 && zero.Lines.Count == 0, "Zero consumption produces a zero invoice");
+        Check(manager.Reports().Any(r => r.Month == new DateTime(2026, 12, 1) && r.Paid >= amount), "Report reflects payment");
+
+        clerk.SaveProfile(null, "Smoke Five Tiers", "Smoke Address", null, route.Id, "SMOKE-TIERS",
+            TariffGroup.SinhHoat, "SMOKE-TIERS-METER", 0, new DateTime(2026, 12, 9));
+        var tiersReading = reader.Readings().Single(r => r.Serial == "SMOKE-TIERS-METER" && r.PeriodId == december.Id);
+        reader.RecordReading(tiersReading, 900, "All five tiers");
+        clerk.ReviewReading(reader.Readings().Single(r => r.Serial == "SMOKE-TIERS-METER" && r.PeriodId == december.Id), true);
+        var tiersInvoice = clerk.Invoices().Single(i => i.Contract == "SMOKE-TIERS");
+        Check(tiersInvoice.Lines.OrderBy(l => l.Level).Select(l => l.Usage).SequenceEqual(new decimal[] { 100, 100, 200, 300, 200 }),
+            "900 kWh splits correctly across all five tariff tiers");
+        Check(tiersInvoice.Subtotal == tiersInvoice.Lines.Sum(l => decimal.Round(l.Usage * l.Rate, 0, MidpointRounding.AwayFromZero))
+            && tiersInvoice.Tax == decimal.Round(tiersInvoice.Subtotal * tiersInvoice.TaxRate / 100, 0, MidpointRounding.AwayFromZero),
+            "Tier amounts and VAT round to whole dong correctly");
+        Console.WriteLine("ALL BUSINESS SMOKE TESTS PASSED");
+    }
+}

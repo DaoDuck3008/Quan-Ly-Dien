@@ -9,6 +9,7 @@ partial class FeaturePages
     internal GridPage Readings()
     {
         var page = new GridPage("Ghi và xác nhận chỉ số công tơ",
+            "mã công tơ, khách hàng, mã tuyến",
             [new("Mã công tơ", Weight: 135), new("Khách hàng", Weight: 165), new("Tuyến", Weight: 150), new("Kỳ", "MM/yyyy"), "Chỉ số đầu",
                 "Chỉ số cuối", "kWh", new("Trạng thái", Badge: true)],
             () => operations.Readings().Select(r => new GridRow((r.PeriodId, r.MeterId),

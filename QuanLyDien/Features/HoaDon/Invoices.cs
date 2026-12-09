@@ -9,6 +9,7 @@ partial class FeaturePages
     internal GridPage Invoices()
     {
         var page = new GridPage("Hóa đơn và thanh toán",
+            "mã hóa đơn, mã hợp đồng, khách hàng",
             ["Mã hóa đơn", new("Kỳ", "MM/yyyy"), new("Khách hàng", Weight: 140), new("Tổng tiền (đ)", "N0"),
                 new("Còn phải thu (đ)", "N0"), new("Trạng thái", Badge: true)],
             () => operations.Invoices().Select(i =>

@@ -14,6 +14,7 @@ partial class FeaturePages
     internal GridPage Accounts()
     {
         var page = new GridPage("Tài khoản nhân viên",
+            "tên đăng nhập hoặc họ tên",
             [new("Tên đăng nhập", Weight: 110), new("Họ tên", Weight: 150), new("Vai trò", Weight: 120),
                 new("Trạng thái", Badge: true)],
             () => operations.Accounts().Select(a =>

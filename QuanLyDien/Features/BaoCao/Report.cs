@@ -8,6 +8,7 @@ partial class FeaturePages
     {
         var dashboard = new ReportDashboard();
         var page = new GridPage("Báo cáo cuối kỳ",
+            "kỳ ghi (MM/yyyy)",
             [new("Kỳ ghi điện", "MM/yyyy"), "Đã ghi", "Số công tơ", "Hóa đơn",
                 new("Sản lượng (kWh)", "#,0.###"), new("Phải thu (đ)", "N0"), new("Đã thu (đ)", "N0"), new("Còn phải thu (đ)", "N0")],
             () =>

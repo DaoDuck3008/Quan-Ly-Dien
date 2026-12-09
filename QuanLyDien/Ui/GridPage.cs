@@ -42,9 +42,13 @@ internal sealed partial class GridPage : UserControl
         detailScroll.ClientSizeChanged += (_, _) => ResizeDetail();
     }
 
-    internal GridPage(string title, GridColumn[] columns, Func<IEnumerable<GridRow>> source, params GridAction[] global) : this()
+    internal GridPage(string title, string searchHint, GridColumn[] columns, Func<IEnumerable<GridRow>> source,
+        params GridAction[] global) : this()
     {
         heading.Text = title;
+        search.PlaceholderText = $"Tìm theo {searchHint}";
+        search.AccessibleName = search.PlaceholderText;
+        search.Width = Math.Max(search.Width, TextRenderer.MeasureText(search.PlaceholderText, search.Font).Width + 20);
         this.columns = columns;
         foreach (var definition in columns)
         {
@@ -52,8 +56,7 @@ internal sealed partial class GridPage : UserControl
             {
                 HeaderText = definition.Header,
                 SortMode = DataGridViewColumnSortMode.Programmatic,
-                Width = definition.Badge ? Math.Max(150, (int)definition.Weight) : (int)definition.Weight,
-                MinimumWidth = definition.Badge ? 135 : 67
+                MinimumWidth = definition.Badge ? Math.Max(150, (int)definition.Weight) : (int)definition.Weight
             };
             column.DefaultCellStyle.Format = definition.Format;
             column.DefaultCellStyle.NullValue = "—";

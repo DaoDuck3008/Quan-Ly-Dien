@@ -30,7 +30,7 @@ internal sealed partial class FeaturePages(MainForm owner, Role role, Operations
         });
 
     private static bool IsBusinessError(SqlException error) =>
-        error.Number is (>= 51101 and <= 51111) or (>= 51201 and <= 51223) or (>= 51301 and <= 51309);
+        error.Number is (>= 51101 and <= 51111) or (>= 51201 and <= 51224) or (>= 51301 and <= 51309);
 
     private void RunBusinessAction(Action action)
     {

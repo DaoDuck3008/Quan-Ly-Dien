@@ -19,12 +19,12 @@ partial class GridPage
     {
         heading = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
             Font = new Font("Segoe UI", 21, FontStyle.Bold), ForeColor = Theme.Navy };
-        search = new TextBox { Width = 205, PlaceholderText = "Tìm trong danh sách...", BorderStyle = BorderStyle.FixedSingle };
+        search = new TextBox { Width = 205, BorderStyle = BorderStyle.FixedSingle };
         filters = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(0, 4, 0, 6) };
         filters.Controls.Add(search);
         grid = new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, RowHeadersVisible = false,
             AllowUserToAddRows = false, AllowUserToDeleteRows = false, AllowUserToResizeRows = false, MultiSelect = false,
-            SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
             ScrollBars = ScrollBars.Both,
             BackgroundColor = Color.White, GridColor = Theme.Border, BorderStyle = BorderStyle.FixedSingle,
             EnableHeadersVisualStyles = false, ColumnHeadersHeight = 42 };

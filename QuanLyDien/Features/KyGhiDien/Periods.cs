@@ -8,6 +8,7 @@ partial class FeaturePages
     internal GridPage Periods()
     {
         var page = new GridPage("Kỳ ghi điện và phân công tuyến",
+            "kỳ ghi (MM/yyyy) hoặc mã tuyến",
             [new("Kỳ ghi điện", "MM/yyyy"), new("Ngày bắt đầu", "dd/MM/yyyy"), new("Ngày kết thúc", "dd/MM/yyyy"),
                 "Số tuyến", new("Trạng thái", Badge: true)],
             () => operations.Periods().Select(p =>

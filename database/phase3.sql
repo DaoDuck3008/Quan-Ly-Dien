@@ -46,6 +46,15 @@ BEGIN
     IF @periodEnd IS NULL
         THROW 51201, N'Công tơ không thuộc tuyến được giao trong kỳ này.', 1;
 
+    IF EXISTS (
+        SELECT 1 FROM dbo.YEU_CAU_DIEU_CHINH a
+        JOIN dbo.HOA_DON i ON i.ID = a.InvoiceID
+        JOIN dbo.CHI_SO_CONG_TO r ON r.ID = i.ReadingID
+        JOIN dbo.KY_GHI_DIEN p ON p.ID = i.PeriodID
+        WHERE r.MeterID = @meter AND a.TrangThai = 0 AND p.NgayKetThucGhi < @periodEnd
+    )
+        THROW 51224, N'Kỳ trước đang chờ duyệt điều chỉnh. Xử lý yêu cầu trước khi ghi kỳ tiếp theo.', 1;
+
     SELECT @reading = ID, @status = TrangThai FROM dbo.CHI_SO_CONG_TO WITH (UPDLOCK, HOLDLOCK)
     WHERE MeterID = @meter AND PeriodID = @period;
     IF ISNULL(@reading, 0) <> ISNULL(@expectedReading, 0) OR (@reading IS NOT NULL AND @status <> 2)

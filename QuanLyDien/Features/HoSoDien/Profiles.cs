@@ -9,6 +9,7 @@ partial class FeaturePages
     internal GridPage Customers()
     {
         var page = new GridPage("Hồ sơ sử dụng điện",
+            "mã khách hàng, mã hợp đồng, mã công tơ",
             ["Điểm sử dụng", new("Họ tên", Weight: 140), "Địa chỉ", "Tuyến", "Hợp đồng", "Công tơ", new("Trạng thái", Weight: 135, Badge: true)],
             () => operations.Profiles().Select(c =>
             {
@@ -59,7 +60,7 @@ partial class FeaturePages
         }
         var fields = new List<Input> { new("Họ tên", customer?.Name ?? ""), new("Địa chỉ sử dụng điện", customer?.Address ?? ""),
             new("Số điện thoại (không bắt buộc)", customer?.Phone ?? ""),
-            new("Tuyến", customer?.Route ?? "", routes.Select(r => r.Label).ToArray()) };
+            new("Tuyến ghi điện", customer?.Route ?? "", routes.Select(r => r.Label).ToArray(), RequireSelection: true) };
         var extra = customer?.Extra;
         const TariffGroup group = TariffGroup.SinhHoat;
         var groupLabel = group.ToLabel();

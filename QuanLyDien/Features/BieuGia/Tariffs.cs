@@ -9,6 +9,7 @@ partial class FeaturePages
     internal GridPage Tariffs()
     {
         var page = new GridPage("Quản lý biểu giá điện",
+            "mã biểu giá hoặc tên biểu giá",
             ["Mã", new("Tên biểu giá", Weight: 145), "Nhóm giá", new("Hiệu lực từ", "dd/MM/yyyy"),
                 new("Đến ngày", "dd/MM/yyyy"), new("Trạng thái", Badge: true)],
             () => operations.Tariffs().Select(t =>

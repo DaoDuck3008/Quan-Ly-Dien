@@ -9,6 +9,7 @@ partial class FeaturePages
     internal GridPage Adjustments()
     {
         var page = new GridPage("Yêu cầu điều chỉnh chỉ số",
+            "mã hóa đơn, mã công tơ, khách hàng",
             ["Hóa đơn", new("Khách hàng", Weight: 145), "Chỉ số cũ", "Chỉ số đề nghị", new("Trạng thái", Badge: true)],
             () => operations.Adjustments().Select(r =>
             {

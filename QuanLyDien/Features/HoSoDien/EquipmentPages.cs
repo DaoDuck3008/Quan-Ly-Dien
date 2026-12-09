@@ -8,6 +8,7 @@ partial class FeaturePages
     internal GridPage Meters()
     {
         var page = new GridPage("Danh sách công tơ",
+            "mã công tơ, khách hàng, mã tuyến",
             [new("Mã công tơ", Weight: 140), new("Khách hàng", Weight: 165), new("Tuyến", Weight: 155),
                 new("Ngày lắp", "dd/MM/yyyy"), new("Ngày tháo", "dd/MM/yyyy"), new("Chỉ số ban đầu", Weight: 130)],
             () => operations.Meters().Select(m => new GridRow(m.Id,
@@ -23,6 +24,7 @@ partial class FeaturePages
     internal GridPage Contracts()
     {
         var page = new GridPage("Danh sách hợp đồng",
+            "mã hợp đồng, khách hàng, mã tuyến",
             [new("Mã hợp đồng", Weight: 145), new("Khách hàng", Weight: 165), new("Tuyến", Weight: 155),
                 new("Ngày hiệu lực", "dd/MM/yyyy", 125), new("Ngày kết thúc", "dd/MM/yyyy", 125), "Nhóm giá"],
             () => operations.Contracts().Select(h => new GridRow(h.Id,
