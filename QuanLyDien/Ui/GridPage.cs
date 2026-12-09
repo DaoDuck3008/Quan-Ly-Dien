@@ -163,9 +163,9 @@ internal sealed partial class GridPage : UserControl
     {
         if (source is null) return;
         try { records = source().ToArray(); }
-        catch (SqlException)
+        catch (SqlException error)
         {
-            MessageBox.Show(this, "Không đọc được dữ liệu SQL Server. Kiểm tra kết nối rồi chọn Làm mới.",
+            MessageBox.Show(this, SqlReadError(error),
                 "EVN", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -175,6 +175,14 @@ internal sealed partial class GridPage : UserControl
         updating = false;
         RenderRows();
     }
+
+    private static string SqlReadError(SqlException error) => error.Number switch
+    {
+        207 or 208 => "Cấu trúc CSDL chưa khớp với ứng dụng (thiếu bảng hoặc cột). "
+            + "Chạy cập nhật CSDL theo database/README.md rồi chọn Làm mới.",
+        229 => "Tài khoản SQL chưa đủ quyền đọc dữ liệu. Kiểm tra cấp quyền theo database/README.md.",
+        _ => $"Không đọc được dữ liệu SQL Server (mã lỗi {error.Number}). Kiểm tra kết nối rồi chọn Làm mới."
+    };
 
     private void RenderRows()
     {
@@ -260,9 +268,9 @@ internal sealed partial class GridPage : UserControl
         button.Click += (_, _) =>
         {
             try { action.Run(); }
-            catch (SqlException)
+            catch (SqlException error)
             {
-                MessageBox.Show(this, "Không đọc được dữ liệu SQL Server cho thao tác này.",
+                MessageBox.Show(this, SqlReadError(error),
                     "EVN", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }

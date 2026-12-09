@@ -19,5 +19,8 @@
     <Compile Update="Ui\GridPage.Details.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Update="Ui\ReportDashboard.cs">
+      <SubType>Component</SubType>
+    </Compile>
   </ItemGroup>
 </Project>
