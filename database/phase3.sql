@@ -193,8 +193,8 @@ BEGIN
     DECLARE @paid decimal(18,0) = (
         SELECT COALESCE(SUM(SoTien), 0) FROM dbo.GIAO_DICH_THU WHERE InvoiceID = @invoice
     );
-    IF @amount <= 0 OR @amount > @total - @paid
-        THROW 51214, N'Số tiền thu phải lớn hơn 0 và không vượt số còn phải thu.', 1;
+    IF @amount <= 0 OR @amount <> @total - @paid
+        THROW 51214, N'Phải thanh toán toàn bộ số còn phải thu trong một lần. Làm mới hóa đơn nếu số tiền đã thay đổi.', 1;
     INSERT dbo.GIAO_DICH_THU (InvoiceID, NguoiThuID, NgayThu, SoTien, HinhThuc)
     VALUES (@invoice, @user, SYSDATETIME(), @amount, @method);
 END;

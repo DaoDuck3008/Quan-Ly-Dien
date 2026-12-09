@@ -11,16 +11,16 @@ partial class FeaturePages
         var page = new GridPage("Hóa đơn và thanh toán",
             "mã hóa đơn, mã hợp đồng, khách hàng",
             ["Mã HĐ", new("Kỳ", "MM/yyyy"), new("Khách hàng", Weight: 140), new("Tổng tiền (đ)", "N0"),
-                new("Còn phải thu (đ)", "N0"), new("Trạng thái", Badge: true)],
+                new("Trạng thái", Badge: true)],
             () => operations.Invoices().Select(i =>
             {
                 var status = i.PendingAdjustment ? "Chờ điều chỉnh" : i.Balance == 0 ? "Đã thanh toán"
-                    : i.Paid > 0 ? "Thanh toán một phần" : "Chưa thanh toán";
-                return new GridRow(i.Id, [i.Code, i.Month, i.Customer, i.Total, i.Balance, status],
+                    : "Chưa thanh toán";
+                return new GridRow(i.Id, [i.Code, i.Month, i.Customer, i.Total, status],
                     InvoiceDetails(i, status), InvoiceActions(i));
             }));
         page.FilterColumn("Tất cả kỳ", 1);
-        page.FilterColumn("Mọi trạng thái", 5);
+        page.FilterColumn("Mọi trạng thái", 4);
         return page;
     }
 
@@ -34,7 +34,7 @@ partial class FeaturePages
                 new($"Thuế ({invoice.TaxRate:0.##}%)", Money(invoice.Tax)), new("Tổng tiền", Money(invoice.Total))],
                 invoice.Lines.Count == 0 ? null : new(["Bậc", "kWh", "Đơn giá (đ)", "Thành tiền (đ)"], invoice.Lines
                     .Select(line => new[] { line.Level.ToString(), Counts(line.Usage), line.Rate.ToString("N0"), line.Amount.ToString("N0") }).ToArray())),
-            new("Thanh toán", [new("Đã thu", Money(invoice.Paid))],
+            new("Thanh toán", [],
                 invoice.Payments.Count == 0 ? null : new(["Ngày thu", "Hình thức", "Số tiền (đ)"], invoice.Payments
                     .Select(payment => new[] { Date(payment.Date), payment.Method ?? "—", payment.Amount.ToString("N0") }).ToArray()))
         ]);
@@ -78,12 +78,11 @@ partial class FeaturePages
             PrintInvoice(invoice.Id);
     }
 
-    private bool TakePaymentDialog(BillingInvoice invoice) => Edit($"Thu tiền · {invoice.Code}",
-        [new("Số tiền thu (đ)", invoice.Balance.ToString("0")), new("Hình thức", "Tiền mặt", ["Tiền mặt", "Chuyển khoản"])],
+    private bool TakePaymentDialog(BillingInvoice invoice) => Edit($"Thanh toán · {invoice.Code}",
+        [new($"Hình thức (thu đủ {Money(invoice.Balance)})", "Tiền mặt", ["Tiền mặt", "Chuyển khoản"])],
         values =>
         {
-            if (!long.TryParse(values[0], out long amount)) return "Nhập số tiền nguyên đồng.";
-            operations.TakePayment(invoice, amount, values[1]);
+            operations.TakePayment(invoice, values[0]);
             return null;
         });
 }

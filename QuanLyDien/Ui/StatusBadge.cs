@@ -15,8 +15,6 @@ internal static class StatusBadge
                 => (Color.FromArgb(255, 242, 211), Color.FromArgb(122, 72, 7)),
             "Trả lại" or "Từ chối" or "Đã từ chối"
                 => (Color.FromArgb(255, 228, 230), Color.FromArgb(146, 38, 53)),
-            "Thanh toán một phần"
-                => (Color.FromArgb(204, 222, 255), Color.FromArgb(29, 65, 150)),
             _ => (Color.FromArgb(233, 238, 246), Color.FromArgb(63, 79, 103))
         };
 

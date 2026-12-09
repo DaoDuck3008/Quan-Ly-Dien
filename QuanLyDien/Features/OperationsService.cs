@@ -159,14 +159,14 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
         return repository.Invoices();
     }
 
-    internal void TakePayment(BillingInvoice invoice, decimal amount, string method)
+    internal void TakePayment(BillingInvoice invoice, string method)
     {
         RequireRole(Role.Cashier);
-        if (amount <= 0 || amount > invoice.Balance || decimal.Truncate(amount) != amount)
-            throw new InvalidOperationException("Nhập số tiền nguyên đồng trong phạm vi số còn phải thu.");
+        if (invoice.Balance <= 0)
+            throw new InvalidOperationException("Hóa đơn đã thanh toán đủ, không cần thu thêm.");
         if (method is not ("Tiền mặt" or "Chuyển khoản"))
             throw new InvalidOperationException("Chọn hình thức thu tiền hợp lệ.");
-        repository.TakePayment(session.Id, invoice.Id, amount, method);
+        repository.TakePayment(session.Id, invoice.Id, invoice.Balance, method);
     }
 
     internal (BillingInvoice Invoice, InvoicePrintInfo Info, SellerInfo Seller) InvoiceForPrint(int invoiceId)

@@ -51,7 +51,7 @@ Database có **120 hộ giả lập trên 6 tuyến**, trải qua các kỳ **09
 
 1. Đăng nhập bằng `ghidien`. Trong màn hình **Chỉ số**, lọc kỳ **11/2026** và trạng thái **Chưa ghi**. Chọn một hộ, nhập chỉ số cuối kỳ lớn hơn chỉ số đầu kỳ.
 2. Đổi sang `nghiepvu`. Lọc **Chờ xác nhận**, chọn bản ghi vừa nhập và bấm **Xác nhận** để lập hóa đơn. Mở **Hóa đơn** để xem sản lượng và đơn giá từng bậc.
-3. Đổi sang `thungan`. Tìm hóa đơn vừa lập và bấm **Thu tiền**. Có thể thử thu một phần rồi thu số còn lại.
+3. Đổi sang `thungan`. Tìm hóa đơn vừa lập và bấm **Thu tiền**. Chọn hình thức thanh toán; hệ thống thu toàn bộ số tiền hóa đơn trong một lần.
 4. Đăng nhập lại bằng `quanly` và mở **Báo cáo** để xem tổng phải thu, đã thu và còn phải thu của kỳ.
 
 Để thử quy trình điều chỉnh, dùng một hóa đơn tháng 11 chưa thu tiền hoặc mở các yêu cầu chờ duyệt có sẵn bằng tài khoản `quanly`.

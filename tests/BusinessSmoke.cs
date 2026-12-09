@@ -43,6 +43,7 @@ internal static class BusinessSmoke
         var cashier = Service("thungan");
         var route = clerk.Routes().First();
         Check(true, "Login with all four roles");
+        Check(clerk.Invoices().All(i => i.Paid == 0 || i.Paid == i.Total), "Fresh sample data has only unpaid or fully paid invoices");
 
         foreach (var role in new[] { Role.Manager, Role.Reader, Role.Clerk, Role.Cashier, Role.Admin })
         {
@@ -131,17 +132,48 @@ internal static class BusinessSmoke
         clerk.RequestAdjustment(Invoice(), 140, "Wrong recorded number");
         Rejected(() => reader.RecordReading(Reading(january.Id), 200, ""), 51224,
             "Pending previous adjustment cannot be stranded by recording next period");
-        Rejected(() => cashier.TakePayment(Invoice(), 1, "Tiền mặt"), 51213, "Block payment while adjustment is pending");
+        Rejected(() => cashier.TakePayment(Invoice(), "Tiền mặt"), 51213, "Block payment while adjustment is pending");
         var request = manager.Adjustments().Single(a => a.InvoiceId == Invoice().Id && a.Status == AdjustmentStatus.Pending);
         manager.ReviewAdjustment(request, true);
         Check(Invoice().Lines.Sum(l => l.Usage) == 40 && Reading(january.Id).Start == 140,
             "Approved adjustment recalculates invoice and next initial reading");
         var amount = Invoice().Total;
-        cashier.TakePayment(Invoice(), 1, "Tiền mặt");
-        Check(Invoice().Paid == 1 && Invoice().Balance == amount - 1, "Partial payment preserves correct balance");
+        var unpaidSnapshot = Invoice();
+        using (var paymentOwner = new MainForm())
+        using (var paymentTimer = new System.Windows.Forms.Timer { Interval = 100 })
+        {
+            Exception? failure = null;
+            paymentTimer.Tick += (_, _) =>
+            {
+                if (Application.OpenForms.OfType<EditDialog>().FirstOrDefault() is not { } dialog) return;
+                paymentTimer.Stop();
+                try
+                {
+                    var fields = (FlowLayoutPanel)typeof(EditDialog).GetField("fields", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog)!;
+                    Check(fields.Controls.OfType<ComboBox>().Count() == 1 && !fields.Controls.OfType<TextBox>().Any()
+                        && fields.Controls.OfType<Label>().Single().Text.Contains($"{amount:N0}"),
+                        "Payment dialog displays full amount and only allows choosing payment method");
+                }
+                catch (Exception e) { failure = e; }
+                finally { dialog.Close(); }
+            };
+            paymentTimer.Start();
+            var pages = new FeaturePages(paymentOwner, Role.Cashier, cashier);
+            typeof(FeaturePages).GetMethod("TakePaymentDialog", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(pages, [unpaidSnapshot]);
+            if (failure is not null) throw failure;
+        }
+        Rejected(() => repo.TakePayment(cashier.CurrentUserId, unpaidSnapshot.Id, amount / 2, "Tiền mặt"), 51214,
+            "SQL rejects payment below the full invoice amount");
+        Rejected(() => repo.TakePayment(cashier.CurrentUserId, unpaidSnapshot.Id, amount + 1, "Tiền mặt"), 51214,
+            "SQL rejects overpayment");
+        Rejected(() => repo.TakePayment(cashier.CurrentUserId, unpaidSnapshot.Id, 0, "Tiền mặt"), 51214,
+            "SQL rejects zero payment");
+        Check(Invoice().Paid == 0 && Invoice().Payments.Count == 0, "Rejected payments leave invoice unpaid");
+        cashier.TakePayment(unpaidSnapshot, "Chuyển khoản");
+        Check(Invoice().Balance == 0 && Invoice().Payments.Count == 1 && Invoice().Payments.Single().Amount == amount,
+            "One payment settles the full invoice amount");
+        Rejected(() => cashier.TakePayment(unpaidSnapshot, "Chuyển khoản"), 51214, "Stale invoice cannot be paid twice");
         Rejected(() => clerk.RequestAdjustment(Invoice(), 130, "Already paid"), 51215, "Reject adjustment after payment");
-        cashier.TakePayment(Invoice(), Invoice().Balance, "Chuyển khoản");
-        Check(Invoice().Balance == 0 && Invoice().Payments.Sum(p => p.Amount) == amount, "Full payment settles invoice without duplicating invoice lines");
         reader.RecordReading(Reading(january.Id), 140, "No usage");
         clerk.ReviewReading(Reading(january.Id), true);
         var zero = clerk.Invoices().Single(i => i.Contract == "SMOKE-CONTRACT" && i.Month.Month == 1);
@@ -181,7 +213,7 @@ internal static class BusinessSmoke
         admin.ReviewAdjustment(adminRequest, true);
         Check(AdminInvoice().EndReading == 65 && AdminInvoice().Lines.Sum(l => l.Usage) == 55,
             "Admin can confirm readings, request and approve invoice adjustment");
-        admin.TakePayment(AdminInvoice(), AdminInvoice().Balance, "Tiền mặt");
+        admin.TakePayment(AdminInvoice(), "Tiền mặt");
         Check(AdminInvoice().Balance == 0 && admin.InvoiceForPrint(AdminInvoice().Id).Invoice.Id == AdminInvoice().Id
             && admin.Reports().Any(r => r.Month == new DateTime(2027, 2, 1)),
             "Admin can collect payment, retrieve invoice for print and view reports");

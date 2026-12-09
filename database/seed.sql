@@ -367,16 +367,15 @@ WHERE p.MonthNo = 11 AND slot.RankNo < 6;
 
 INSERT dbo.GIAO_DICH_THU (InvoiceID,NguoiThuID,NgayThu,SoTien,HinhThuc)
 SELECT i.ID, @Cashier, DATEADD(hour,9+ h.Seq % 8,DATEADD(day,1 + h.Seq % 6,CAST(p.EndOn AS datetime2))),
-    CASE WHEN slot.RankNo < thresholds.FullPayment THEN v.TongTien ELSE ROUND(v.TongTien * 0.40,0) END,
+    v.TongTien,
     CASE WHEN h.Seq % 4 = 0 THEN N'Tiền mặt' ELSE N'Chuyển khoản' END
 FROM @Invoices i JOIN dbo.HOA_DON v ON v.ID = i.ID JOIN @HouseIds h ON h.PointID = i.PointID
 JOIN @Periods p ON p.ID = i.PeriodID
 CROSS APPLY (VALUES (((h.Seq * 37) + 17 * (p.MonthNo - 9)) % 120)) slot(RankNo)
 CROSS APPLY (VALUES (
-    CASE p.MonthNo WHEN 9 THEN 112 WHEN 10 THEN 105 ELSE 77 END,
-    CASE p.MonthNo WHEN 9 THEN 117 WHEN 10 THEN 113 ELSE 96 END
-)) thresholds(FullPayment,AnyPayment)
-WHERE v.TongTien > 0 AND slot.RankNo < thresholds.AnyPayment
+    CASE p.MonthNo WHEN 9 THEN 112 WHEN 10 THEN 105 ELSE 77 END
+)) thresholds(PaidInvoices)
+WHERE v.TongTien > 0 AND slot.RankNo < thresholds.PaidInvoices
     AND NOT EXISTS (SELECT 1 FROM dbo.YEU_CAU_DIEU_CHINH a WHERE a.InvoiceID = i.ID AND a.TrangThai = 0)
     AND NOT EXISTS (SELECT 1 FROM dbo.YEU_CAU_DIEU_CHINH a WHERE a.InvoiceID = i.ID
         AND a.ThoiDiemXuLy >= DATEADD(day,1 + h.Seq % 6,CAST(p.EndOn AS datetime2)));

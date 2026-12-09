@@ -25,3 +25,9 @@ Trên database đã cài đặt, có thể nạp dữ liệu bằng lệnh `dock
 ## Vai trò Admin
 
 `phase6-admin.sql` mở rộng mã vai trò lên 1–5 và tạo tài khoản mẫu `admin` / `123456` nếu chưa có. Cần cập nhật cả `phase3.sql` để các procedure ghi chỉ số, xác nhận, điều chỉnh và thu tiền nhận vai trò 5. `init.sql` đã bao gồm cả hai script. Migration giữ nguyên tài khoản admin đã tồn tại; nếu tên admin đang thuộc vai trò khác, script dừng và không tự đổi tài khoản đó.
+
+## Thanh toán toàn bộ hóa đơn
+
+Ứng dụng chỉ cho chọn hình thức thanh toán, tự lấy toàn bộ dư nợ và thu một lần. `QLD_ThuTien` cũng kiểm tra số tiền bằng toàn bộ dư nợ, từ chối thu thiếu, thừa, thu trùng hoặc thu khi đang chờ điều chỉnh. Cập nhật database cũ bằng `phase3.sql` hoặc `docker compose run --rm schema`.
+
+Dữ liệu mẫu mới chỉ có hóa đơn chưa thanh toán hoặc đã thanh toán đủ. Lịch sử giao dịch đã tồn tại được giữ nguyên; hóa đơn cũ có khoản thu trước đây phải thanh toán hết phần dư nợ còn lại trong lần thu tiếp theo. Báo cáo vẫn tổng hợp phải thu/đã thu/còn phải thu giữa các hóa đơn.
