@@ -7,7 +7,7 @@ namespace QuanLyDien.Forms;
 
 partial class FeaturePages
 {
-    private static readonly Role[] AccountRoles = [Role.Manager, Role.Reader, Role.Clerk, Role.Cashier];
+    private static readonly Role[] AccountRoles = [Role.Admin, Role.Manager, Role.Reader, Role.Clerk, Role.Cashier];
     private const string ActiveLabel = "Đang hoạt động";
     private const string LockedLabel = "Ngừng hoạt động";
 
@@ -33,6 +33,7 @@ partial class FeaturePages
                     [new("Chỉnh sửa", () => EditAccount(a), true), new("Đặt lại mật khẩu", () => ResetPassword(a))]);
             }),
             new GridAction("Tạo tài khoản", CreateAccount, true));
+
         page.FilterColumn("Mọi vai trò", 2);
         page.FilterColumn("Mọi trạng thái", 3);
         return page;

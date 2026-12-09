@@ -40,9 +40,11 @@ BEGIN
     DECLARE @periodEnd date, @initial decimal(12,3), @reading int, @status tinyint;
     SELECT @periodEnd = v.NgayKetThucGhi, @initial = v.ChiSoBanDau
     FROM dbo.V_KY_CONG_TO v
-    JOIN dbo.PHAN_CONG_TUYEN a ON a.PeriodID = v.PeriodID AND a.RouteID = v.RouteID
-    JOIN dbo.NGUOI_DUNG u ON u.ID = a.NguoiDuocGiaoID AND u.VaiTro = 2 AND u.HoatDong = 1
-    WHERE v.PeriodID = @period AND v.MeterID = @meter AND u.ID = @user;
+    JOIN dbo.NGUOI_DUNG u ON u.ID = @user AND u.HoatDong = 1
+    WHERE v.PeriodID = @period AND v.MeterID = @meter
+      AND (u.VaiTro = 5 OR (u.VaiTro = 2 AND EXISTS (
+          SELECT 1 FROM dbo.PHAN_CONG_TUYEN a
+          WHERE a.PeriodID = v.PeriodID AND a.RouteID = v.RouteID AND a.NguoiDuocGiaoID = u.ID)));
     IF @periodEnd IS NULL
         THROW 51201, N'Công tơ không thuộc tuyến được giao trong kỳ này.', 1;
 
@@ -132,7 +134,7 @@ BEGIN
     SET NOCOUNT ON;
     IF @@TRANCOUNT = 0
         THROW 51223, N'Thao tác cần chạy trong một giao dịch.', 1;
-    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro = 3 AND HoatDong = 1)
+    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro IN (3,5) AND HoatDong = 1)
         THROW 51206, N'Chỉ nhân viên nghiệp vụ được xử lý chỉ số.', 1;
 
     DECLARE @period int, @meter int;
@@ -180,7 +182,7 @@ BEGIN
     SET NOCOUNT ON;
     IF @@TRANCOUNT = 0
         THROW 51223, N'Thao tác cần chạy trong một giao dịch.', 1;
-    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro = 4 AND HoatDong = 1)
+    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro IN (4,5) AND HoatDong = 1)
         THROW 51211, N'Chỉ thu ngân được ghi nhận thanh toán.', 1;
     DECLARE @total decimal(18,0);
     SELECT @total = TongTien FROM dbo.HOA_DON WITH (UPDLOCK, HOLDLOCK) WHERE ID = @invoice;
@@ -223,7 +225,7 @@ BEGIN
     SET NOCOUNT ON;
     IF @@TRANCOUNT = 0
         THROW 51223, N'Thao tác cần chạy trong một giao dịch.', 1;
-    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro = 3 AND HoatDong = 1)
+    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro IN (3,5) AND HoatDong = 1)
         THROW 51217, N'Chỉ nhân viên nghiệp vụ được gửi yêu cầu điều chỉnh.', 1;
     DECLARE @reading int, @start decimal(12,3), @current decimal(12,3);
     SELECT @reading = ReadingID FROM dbo.HOA_DON WITH (UPDLOCK, HOLDLOCK) WHERE ID = @invoice;
@@ -250,7 +252,7 @@ BEGIN
     SET NOCOUNT ON;
     IF @@TRANCOUNT = 0
         THROW 51223, N'Thao tác cần chạy trong một giao dịch.', 1;
-    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro = 1 AND HoatDong = 1)
+    IF NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WHERE ID = @user AND VaiTro IN (1,5) AND HoatDong = 1)
         THROW 51220, N'Chỉ quản lý chi nhánh được xử lý yêu cầu điều chỉnh.', 1;
     DECLARE @reading int, @previous decimal(12,3), @proposed decimal(12,3);
     SELECT @reading = ReadingID FROM dbo.HOA_DON WITH (UPDLOCK, HOLDLOCK) WHERE ID = @invoice;

@@ -32,9 +32,9 @@ partial class FeaturePages
 
     private GridAction[] ReadingActions(MeterReading row)
     {
-        if (role == Role.Reader && row.Status is ReadingStatus.New or ReadingStatus.Returned)
+        if ((role is Role.Reader or Role.Admin) && row.Status is ReadingStatus.New or ReadingStatus.Returned)
             return [new("Nhập chỉ số", () => EnterReading(row), true)];
-        if (role == Role.Clerk && row.Status == ReadingStatus.Pending)
+        if ((role is Role.Clerk or Role.Admin) && row.Status == ReadingStatus.Pending)
             return [new("Xác nhận", () => ApproveReading(row), true), new("Trả lại", () => ReturnReading(row))];
         return [];
     }

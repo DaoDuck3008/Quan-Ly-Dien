@@ -61,3 +61,9 @@ Database có **120 hộ giả lập trên 6 tuyến**, trải qua các kỳ **09
 Trong Docker Desktop, mở **Containers** rồi dừng nhóm `quanlydien-db`. Dữ liệu vẫn được lưu trong Docker volume. Khi cần chạy lại, khởi động nhóm này, chờ SQL Server sẵn sàng rồi mở ứng dụng.
 
 Xem [ghi chú nâng cấp cơ sở dữ liệu](database/README.md) nếu máy đã cài một bản Phase 2 hoặc Phase 3 cũ.
+
+## Tài khoản Admin
+
+Vai trò Admin (mã SQL 5) có toàn bộ quyền nghiệp vụ: hồ sơ, biểu giá, kỳ ghi, phân công, ghi chỉ số mọi tuyến, xác nhận/trả lại, yêu cầu/duyệt điều chỉnh, thu tiền, in hóa đơn, báo cáo và tài khoản. Các điều kiện dữ liệu và trạng thái nghiệp vụ vẫn được kiểm tra.
+
+Tài khoản mẫu: **`admin` / `123456`**. Database cũ cần cập nhật procedure bằng `phase3.sql` và thêm vai trò/tài khoản bằng `phase6-admin.sql`, hoặc chạy `docker compose run --rm schema`. Script không thay mật khẩu tài khoản admin đã tồn tại. Khởi động lại ứng dụng bằng bản build mới để đăng nhập vai trò mới.

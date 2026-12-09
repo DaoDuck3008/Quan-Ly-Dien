@@ -23,13 +23,13 @@ internal sealed partial class MainForm : Form
             AddPage("Công tơ", pages.Meters);
             AddPage("Hợp đồng", pages.Contracts);
         }
-        if (role == Role.Manager) AddPage("Biểu giá", pages.Tariffs);
-        if (role == Role.Manager) AddPage("Kỳ ghi điện", pages.Periods);
+        if (role is Role.Manager or Role.Admin) AddPage("Biểu giá", pages.Tariffs);
+        if (role is Role.Manager or Role.Admin) AddPage("Kỳ ghi điện", pages.Periods);
         if (role != Role.Cashier) AddPage("Chỉ số", pages.Readings);
         if (role != Role.Reader) AddPage("Hóa đơn", pages.Invoices);
-        if (role is Role.Manager or Role.Clerk) AddPage("Điều chỉnh", pages.Adjustments);
-        if (role == Role.Manager) AddPage("Báo cáo", pages.Report);
-        if (role == Role.Manager) AddPage("Tài khoản", pages.Accounts);
+        if (role is Role.Manager or Role.Clerk or Role.Admin) AddPage("Điều chỉnh", pages.Adjustments);
+        if (role is Role.Manager or Role.Admin) AddPage("Báo cáo", pages.Report);
+        if (role is Role.Manager or Role.Admin) AddPage("Tài khoản", pages.Accounts);
         logout.Click += (_, _) => { LoggedOut = true; Close(); };
         SelectPage((Button)menu.Controls[0], (Func<GridPage>)menu.Controls[0].Tag!);
     }

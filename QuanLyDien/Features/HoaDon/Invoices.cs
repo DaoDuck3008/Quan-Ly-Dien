@@ -10,7 +10,7 @@ partial class FeaturePages
     {
         var page = new GridPage("Hóa đơn và thanh toán",
             "mã hóa đơn, mã hợp đồng, khách hàng",
-            ["Mã hóa đơn", new("Kỳ", "MM/yyyy"), new("Khách hàng", Weight: 140), new("Tổng tiền (đ)", "N0"),
+            ["Mã HĐ", new("Kỳ", "MM/yyyy"), new("Khách hàng", Weight: 140), new("Tổng tiền (đ)", "N0"),
                 new("Còn phải thu (đ)", "N0"), new("Trạng thái", Badge: true)],
             () => operations.Invoices().Select(i =>
             {
@@ -42,6 +42,14 @@ partial class FeaturePages
     private GridAction[] InvoiceActions(BillingInvoice invoice)
     {
         if (invoice.PendingAdjustment) return [];
+        if (role == Role.Admin)
+        {
+            var actions = new List<GridAction>();
+            if (invoice.Balance > 0) actions.Add(new("Thu tiền", () => Pay(invoice), true));
+            actions.Add(new("In hóa đơn", () => PrintInvoice(invoice.Id)));
+            if (invoice.Paid == 0) actions.Add(new("Yêu cầu điều chỉnh", () => RequestAdjustment(invoice)));
+            return actions.ToArray();
+        }
         if (role == Role.Cashier)
             return invoice.Balance > 0
                 ? [new("Thu tiền", () => Pay(invoice), true), new("In hóa đơn", () => PrintInvoice(invoice.Id))]

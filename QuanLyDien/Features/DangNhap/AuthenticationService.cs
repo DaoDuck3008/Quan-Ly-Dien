@@ -38,6 +38,7 @@ internal sealed class AuthenticationService(SqlConnectionFactory connections)
             2 => new(id, fullName, Role.Reader),
             3 => new(id, fullName, Role.Clerk),
             4 => new(id, fullName, Role.Cashier),
+            5 => new(id, fullName, Role.Admin),
             _ => null
         };
     }

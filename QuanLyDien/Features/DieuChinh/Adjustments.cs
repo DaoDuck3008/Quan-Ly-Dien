@@ -28,7 +28,7 @@ partial class FeaturePages
                             new("Người yêu cầu", r.RequestedBy), new("Ngày yêu cầu", Date(r.RequestedAt))]),
                         new("Kết quả duyệt", [new("Người xử lý", r.ReviewedBy), new("Lý do từ chối", r.ReviewNote)])
                     ]),
-                    role == Role.Manager && r.Status == AdjustmentStatus.Pending
+                    (role is Role.Manager or Role.Admin) && r.Status == AdjustmentStatus.Pending
                         ? [new("Duyệt", () => Review(r, true), true), new("Từ chối", () => Review(r, false))] : []);
             }));
         page.FilterColumn("Mọi trạng thái", 4);

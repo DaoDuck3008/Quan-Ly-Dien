@@ -44,7 +44,7 @@ internal static class BusinessSmoke
         var route = clerk.Routes().First();
         Check(true, "Login with all four roles");
 
-        foreach (var role in new[] { Role.Manager, Role.Reader, Role.Clerk, Role.Cashier })
+        foreach (var role in new[] { Role.Manager, Role.Reader, Role.Clerk, Role.Cashier, Role.Admin })
         {
             var login = "smoke_" + role.ToString().ToLowerInvariant();
             manager.CreateAccount(login, "Nhân viên mẫu " + role, role, "123456");
@@ -159,6 +159,45 @@ internal static class BusinessSmoke
         Check(tiersInvoice.Subtotal == tiersInvoice.Lines.Sum(l => decimal.Round(l.Usage * l.Rate, 0, MidpointRounding.AwayFromZero))
             && tiersInvoice.Tax == decimal.Round(tiersInvoice.Subtotal * tiersInvoice.TaxRate / 100, 0, MidpointRounding.AwayFromZero),
             "Tier amounts and VAT round to whole dong correctly");
+        var admin = Service("admin");
+        Check(admin.CanEditProfiles && admin.Accounts().Count > 0 && admin.Readers().Count > 0
+            && admin.Meters().Count > 0 && admin.Contracts().Count > 0 && admin.RouteReports().Count > 0,
+            "Seeded admin can access management and operational data");
+        admin.CreatePeriod(new(2027, 2, 1), new(2027, 2, 28));
+        admin.SaveTariff(null, "Admin test tariff", TariffGroup.SinhHoat, new(2027, 2, 1), null, 8,
+            [1000, 2000, 3000, 4000, 5000]);
+        Check(admin.Tariffs().Any(t => t.Name == "Admin test tariff"), "Admin can manage tariffs and periods");
+        admin.SaveProfile(null, "Admin flow", "Admin test address", null, route.Id, "ADMIN-CONTRACT",
+            TariffGroup.SinhHoat, "ADMIN-METER", 10, new(2027, 2, 1));
+        MeterReading AdminReading() => admin.Readings().Single(r => r.Serial == "ADMIN-METER");
+        admin.RecordReading(AdminReading(), 60, "Admin without route assignment");
+        admin.ReviewReading(AdminReading(), false, "Admin review");
+        Check(AdminReading().Status == ReadingStatus.Returned, "Admin can record without assignment and return readings");
+        admin.RecordReading(AdminReading(), 70, "Corrected");
+        admin.ReviewReading(AdminReading(), true);
+        BillingInvoice AdminInvoice() => admin.Invoices().Single(i => i.Contract == "ADMIN-CONTRACT");
+        admin.RequestAdjustment(AdminInvoice(), 65, "Admin adjustment");
+        var adminRequest = admin.Adjustments().Single(a => a.InvoiceId == AdminInvoice().Id);
+        admin.ReviewAdjustment(adminRequest, true);
+        Check(AdminInvoice().EndReading == 65 && AdminInvoice().Lines.Sum(l => l.Usage) == 55,
+            "Admin can confirm readings, request and approve invoice adjustment");
+        admin.TakePayment(AdminInvoice(), AdminInvoice().Balance, "Tiền mặt");
+        Check(AdminInvoice().Balance == 0 && admin.InvoiceForPrint(AdminInvoice().Id).Invoice.Id == AdminInvoice().Id
+            && admin.Reports().Any(r => r.Month == new DateTime(2027, 2, 1)),
+            "Admin can collect payment, retrieve invoice for print and view reports");
+        var adminSession = auth.SignInAsync("admin", "123456", CancellationToken.None).GetAwaiter().GetResult()!;
+        using (var adminForm = new MainForm(adminSession, admin))
+        {
+            var menu = (FlowLayoutPanel)typeof(MainForm).GetField("menu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(adminForm)!;
+            Check(menu.Controls.Cast<Control>().Select(c => c.Text).Order().SequenceEqual(
+                new[] { "Hồ sơ", "Công tơ", "Hợp đồng", "Biểu giá", "Kỳ ghi điện", "Chỉ số", "Hóa đơn", "Điều chỉnh", "Báo cáo", "Tài khoản" }.Order()),
+                "Admin sees all ten navigation pages");
+            var adminPages = new FeaturePages(adminForm, Role.Admin, admin);
+            var actions = (GridAction[])typeof(FeaturePages).GetMethod("InvoiceActions", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(adminPages, [tiersInvoice])!;
+            Check(actions.Select(a => a.Label).Order().SequenceEqual(new[] { "Thu tiền", "In hóa đơn", "Yêu cầu điều chỉnh" }.Order()),
+                "Admin invoice UI exposes payment, printing and adjustment together");
+        }
         Console.WriteLine("ALL BUSINESS SMOKE TESTS PASSED");
     }
 }

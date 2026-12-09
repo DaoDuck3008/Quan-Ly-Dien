@@ -42,12 +42,12 @@ partial class OperationsRepository
         SELECT @oldRole = VaiTro, @oldActive = HoatDong FROM dbo.NGUOI_DUNG WITH (UPDLOCK, HOLDLOCK) WHERE ID = @id;
         IF @oldRole IS NULL
             THROW 51302, N'Tài khoản không còn tồn tại.', 1;
-        IF @id = @manager AND (@role <> 1 OR @active = 0)
+        IF @id = @manager AND (@role <> @oldRole OR @active = 0)
             THROW 51303, N'Không thể tự đổi vai trò hoặc khóa tài khoản đang đăng nhập.', 1;
-        IF @oldRole = 1 AND @oldActive = 1 AND (@role <> 1 OR @active = 0)
+        IF @oldRole IN (1,5) AND @oldActive = 1 AND (@role <> @oldRole OR @active = 0)
             AND NOT EXISTS (SELECT 1 FROM dbo.NGUOI_DUNG WITH (UPDLOCK, HOLDLOCK)
-                WHERE VaiTro = 1 AND HoatDong = 1 AND ID <> @id)
-            THROW 51304, N'Chi nhánh phải còn ít nhất một quản lý đang hoạt động.', 1;
+                WHERE VaiTro IN (1,5) AND HoatDong = 1 AND ID <> @id)
+            THROW 51304, N'Chi nhánh phải còn ít nhất một quản lý hoặc Admin đang hoạt động.', 1;
         IF @oldRole = 2 AND @oldActive = 1 AND (@role <> 2 OR @active = 0) AND EXISTS (
             SELECT 1 FROM dbo.PHAN_CONG_TUYEN a
             JOIN dbo.V_KY_CONG_TO v ON v.PeriodID = a.PeriodID AND v.RouteID = a.RouteID

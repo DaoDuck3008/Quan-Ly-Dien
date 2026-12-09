@@ -7,11 +7,11 @@ namespace QuanLyDien.Features;
 
 internal sealed class OperationsService(OperationsRepository repository, UserSession session)
 {
-    internal bool CanEditProfiles => session.Role is Role.Manager or Role.Clerk;
+    internal bool CanEditProfiles => session.Role is Role.Admin or Role.Manager or Role.Clerk;
 
     private void RequireManager()
     {
-        if (session.Role != Role.Manager) throw new InvalidOperationException("Chỉ quản lý chi nhánh được thực hiện thao tác này.");
+        if (session.Role is not (Role.Manager or Role.Admin)) throw new InvalidOperationException("Chỉ quản lý chi nhánh được thực hiện thao tác này.");
     }
 
     private void RequireProfileEditor()
@@ -183,7 +183,7 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
 
     internal List<AdjustmentRequest> Adjustments()
     {
-        if (session.Role is not (Role.Clerk or Role.Manager))
+        if (session.Role is not (Role.Clerk or Role.Manager or Role.Admin))
             throw new InvalidOperationException("Bạn không có quyền xem yêu cầu điều chỉnh.");
         return repository.Adjustments();
     }
@@ -254,7 +254,9 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
         Role.Manager => 1,
         Role.Reader => 2,
         Role.Clerk => 3,
-        _ => 4
+        Role.Cashier => 4,
+        Role.Admin => 5,
+        _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
 
     internal static Role RoleOf(byte code) => code switch
@@ -262,7 +264,9 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
         1 => Role.Manager,
         2 => Role.Reader,
         3 => Role.Clerk,
-        _ => Role.Cashier
+        4 => Role.Cashier,
+        5 => Role.Admin,
+        _ => throw new ArgumentOutOfRangeException(nameof(code))
     };
 
     private static void ValidateAccountName(string name)
@@ -277,7 +281,7 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
 
     private void RequireRole(Role required)
     {
-        if (session.Role != required)
+        if (session.Role != required && session.Role != Role.Admin)
             throw new InvalidOperationException("Tài khoản không có quyền thực hiện thao tác này.");
     }
 

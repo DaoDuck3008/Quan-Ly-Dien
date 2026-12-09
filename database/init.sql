@@ -8,3 +8,4 @@
 :r ./phase3.sql
 :r ./phase4-accounts.sql
 :r ./phase5-invoice-info.sql
+:r ./phase6-admin.sql

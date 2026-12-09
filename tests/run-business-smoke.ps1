@@ -21,7 +21,7 @@ try {
     Invoke-TestSql "CREATE LOGIN [$db] WITH PASSWORD = '$password', CHECK_POLICY = OFF;"
     $loginCreated = $true
     Invoke-TestSql "USE [$db]; CREATE USER [quanlydien_app] FOR LOGIN [$db]; GRANT SELECT ON dbo.NGUOI_DUNG TO [quanlydien_app];"
-    foreach ($file in @('phase2-permissions.sql', 'phase3.sql', 'phase4-accounts.sql', 'phase5-invoice-info.sql')) {
+    foreach ($file in @('phase2-permissions.sql', 'phase3.sql', 'phase4-accounts.sql', 'phase5-invoice-info.sql', 'phase6-admin.sql')) {
         $sql = Get-Content -LiteralPath (Join-Path $root "database/$file") -Raw -Encoding utf8
         Invoke-TestSql ($sql.Replace('[QuanLyDien]', "[$db]"))
     }
