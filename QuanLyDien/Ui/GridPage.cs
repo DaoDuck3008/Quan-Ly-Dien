@@ -34,9 +34,7 @@ internal sealed partial class GridPage : UserControl
         grid.ColumnHeaderMouseClick += (_, e) =>
         {
             if (e.Button != MouseButtons.Left || e.ColumnIndex < 0) return;
-            descending = sortColumn == e.ColumnIndex && !descending;
-            sortColumn = e.ColumnIndex;
-            CriteriaChanged();
+            SetOrder(e.ColumnIndex, sortColumn == e.ColumnIndex && !descending);
         };
         grid.CellPainting += PaintStatusCell;
         detailStatus.Paint += (_, e) => StatusBadge.Paint(e.Graphics, detailStatus.ClientRectangle,
@@ -54,7 +52,7 @@ internal sealed partial class GridPage : UserControl
             {
                 HeaderText = definition.Header,
                 SortMode = DataGridViewColumnSortMode.Programmatic,
-                FillWeight = definition.Badge ? 150 : definition.Weight,
+                Width = definition.Badge ? Math.Max(150, (int)definition.Weight) : (int)definition.Weight,
                 MinimumWidth = definition.Badge ? 135 : 67
             };
             column.DefaultCellStyle.Format = definition.Format;
@@ -69,10 +67,54 @@ internal sealed partial class GridPage : UserControl
         var refresh = Theme.Button("Làm mới");
         refresh.Click += (_, _) => Reload();
         footerActions.Controls.Add(refresh);
+        filters.Controls.Add(CreateSortButton());
         var reset = Theme.Button("Đặt lại");
         reset.Click += (_, _) => ResetCriteria();
         filters.Controls.Add(reset);
         Reload();
+    }
+
+    private Button CreateSortButton()
+    {
+        var button = Theme.Button("Sắp xếp ▾");
+        var menu = new ContextMenuStrip();
+        button.ContextMenuStrip = menu;
+        button.Disposed += (_, _) => menu.Dispose();
+        var newest = new ToolStripMenuItem("Mới nhất trước");
+        newest.Click += (_, _) => SetOrder(-1, false);
+        menu.Items.Add(newest);
+        menu.Items.Add(new ToolStripSeparator());
+
+        var orders = new List<(int Column, bool Descending, ToolStripMenuItem Option)>();
+        for (int i = 0; i < columns.Length; i++)
+        {
+            int column = i;
+            var byColumn = new ToolStripMenuItem(columns[i].Header);
+            foreach (bool reverse in new[] { false, true })
+            {
+                var option = new ToolStripMenuItem(reverse ? "Giảm dần" : "Tăng dần");
+                option.Click += (_, _) => SetOrder(column, reverse);
+                byColumn.DropDownItems.Add(option);
+                orders.Add((column, reverse, option));
+            }
+            menu.Items.Add(byColumn);
+        }
+
+        menu.Opening += (_, _) =>
+        {
+            newest.Checked = sortColumn < 0;
+            foreach (var order in orders)
+                order.Option.Checked = sortColumn == order.Column && descending == order.Descending;
+        };
+        button.Click += (_, _) => menu.Show(button, new Point(0, button.Height));
+        return button;
+    }
+
+    private void SetOrder(int column, bool reverse)
+    {
+        sortColumn = column;
+        descending = reverse;
+        CriteriaChanged();
     }
 
     /// <summary>Đặt một khối tổng quan (biểu đồ...) giữa bộ lọc và bảng, chiếm <paramref name="share"/>% chiều cao còn lại.</summary>
@@ -116,7 +158,7 @@ internal sealed partial class GridPage : UserControl
         var filter = new Filter(control, new(new object(), allLabel), options);
         configuredFilters.Add(filter);
         filters.Controls.Add(control);
-        filters.Controls.SetChildIndex(control, filters.Controls.Count - 2);
+        filters.Controls.SetChildIndex(control, filters.Controls.Count - 3);
         PopulateFilter(filter);
         control.SelectedIndexChanged += (_, _) => CriteriaChanged();
     }

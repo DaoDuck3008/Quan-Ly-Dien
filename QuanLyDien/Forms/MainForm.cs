@@ -17,7 +17,12 @@ internal sealed partial class MainForm : Form
         profile.Width = 340;
         profile.Text = $"{session.FullName} · {role.Label()}";
         var pages = new FeaturePages(this, role, operations);
-        if (role != Role.Reader) AddPage("Hồ sơ", pages.Customers);
+        if (role != Role.Reader)
+        {
+            AddPage("Hồ sơ", pages.Customers);
+            AddPage("Công tơ", pages.Meters);
+            AddPage("Hợp đồng", pages.Contracts);
+        }
         if (role == Role.Manager) AddPage("Biểu giá", pages.Tariffs);
         if (role == Role.Manager) AddPage("Kỳ ghi điện", pages.Periods);
         if (role != Role.Cashier) AddPage("Chỉ số", pages.Readings);

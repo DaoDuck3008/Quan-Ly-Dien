@@ -9,10 +9,10 @@ partial class FeaturePages
     internal GridPage Readings()
     {
         var page = new GridPage("Ghi và xác nhận chỉ số công tơ",
-            [new("Kỳ", "MM/yyyy"), "Tuyến", "Công tơ", new("Khách hàng", Weight: 145), "Chỉ số đầu",
+            [new("Mã công tơ", Weight: 135), new("Khách hàng", Weight: 165), new("Tuyến", Weight: 150), new("Kỳ", "MM/yyyy"), "Chỉ số đầu",
                 "Chỉ số cuối", "kWh", new("Trạng thái", Badge: true)],
             () => operations.Readings().Select(r => new GridRow((r.PeriodId, r.MeterId),
-                [r.Month, r.Route.Label, r.Serial, r.Customer, r.Start, r.End, r.Usage, Status(r.Status)],
+                [r.Serial, r.Customer, r.Route.Label, r.Month, r.Start, r.End, r.Usage, Status(r.Status)],
                 new(r.Customer, $"{r.Serial} · Kỳ {Month(r.Month)}", Status(r.Status),
                     r.Usage is decimal usage ? new("Sản lượng", $"{Counts(usage)} kWh") : null,
                 [
@@ -23,7 +23,7 @@ partial class FeaturePages
                         new("Ghi chú", r.Note), new("Lý do trả lại", r.ReturnReason)])
                 ]),
                 ReadingActions(r), [new(r.Route.Id, r.Route.Label)])));
-        page.FilterColumn("Tất cả kỳ", 0);
+        page.FilterColumn("Tất cả kỳ", 3);
         page.FilterRoutes();
         page.FilterColumn("Mọi trạng thái", 7);
         return page;

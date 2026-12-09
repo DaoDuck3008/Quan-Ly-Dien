@@ -24,7 +24,8 @@ partial class GridPage
         filters.Controls.Add(search);
         grid = new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, RowHeadersVisible = false,
             AllowUserToAddRows = false, AllowUserToDeleteRows = false, AllowUserToResizeRows = false, MultiSelect = false,
-            SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
+            ScrollBars = ScrollBars.Both,
             BackgroundColor = Color.White, GridColor = Theme.Border, BorderStyle = BorderStyle.FixedSingle,
             EnableHeadersVisualStyles = false, ColumnHeadersHeight = 42 };
         grid.RowTemplate.Height = 38;

@@ -17,7 +17,7 @@ partial class OperationsRepository
         ) previous
         WHERE @reader IS NULL OR EXISTS (SELECT 1 FROM dbo.PHAN_CONG_TUYEN a
             WHERE a.PeriodID = v.PeriodID AND a.RouteID = v.RouteID AND a.NguoiDuocGiaoID = @reader)
-        ORDER BY v.NgayKetThucGhi DESC, v.Tuyen, v.Serial
+        ORDER BY v.Nam DESC, v.Thang DESC, r.NgayGhi DESC, r.ID DESC, v.Tuyen, v.Serial
         """, r => new MeterReading(r.IsDBNull(0) ? null : r.GetInt32(0), r.GetInt32(1), r.GetInt32(2),
             new(r.GetInt16(3), r.GetByte(4), 1), new(r.GetInt32(5), r.GetString(6)),
             r.GetString(7), r.GetString(8), r.GetString(9), r.GetDecimal(10), r.IsDBNull(11) ? null : r.GetDecimal(11),
@@ -58,7 +58,7 @@ partial class OperationsRepository
                 SELECT NULL, NULL, NULL, NULL, t.NgayThu, t.SoTien, t.HinhThuc, t.ID
                 FROM dbo.GIAO_DICH_THU t WHERE t.InvoiceID = i.ID
             ) child
-            ORDER BY p.Nam DESC, p.Thang DESC, i.ID DESC, child.Bac, child.NgayThu, child.ID
+            ORDER BY i.NgayLap DESC, i.ID DESC, child.Bac, child.NgayThu, child.ID
             """, r =>
         {
             var invoice = new BillingInvoice(r.GetInt32(0), new(r.GetInt16(1), r.GetByte(2), 1), r.GetString(3),

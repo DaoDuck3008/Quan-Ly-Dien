@@ -18,7 +18,7 @@ partial class OperationsRepository
             LEFT JOIN latest l ON u.VaiTro = 2
             LEFT JOIN dbo.PHAN_CONG_TUYEN a ON a.PeriodID = l.ID AND a.NguoiDuocGiaoID = u.ID
             LEFT JOIN dbo.TUYEN_GHI_DIEN t ON t.ID = a.RouteID
-            ORDER BY u.VaiTro, u.TenDangNhap, t.MaTuyen
+            ORDER BY u.ID DESC, t.MaTuyen
             """, r => (Account: new UserAccount(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetByte(3),
                 r.GetBoolean(4), r.IsDBNull(5) ? null : r.GetString(5), []),
                 Route: r.IsDBNull(6) ? null : r.GetString(6)));

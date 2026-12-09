@@ -26,7 +26,7 @@ partial class MainForm
         menu.BackColor = Color.White;
         menu.Dock = DockStyle.Top;
         menu.Padding = new Padding(13, 4, 0, 0);
-        menu.Size = new Size(1190, 51);
+        menu.Size = new Size(1190, 64);
         menu.WrapContents = false;
 
         banner.BackColor = Color.FromArgb(20, 43, 75);

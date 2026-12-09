@@ -2,8 +2,38 @@ using QuanLyDien.Domain;
 
 namespace QuanLyDien.Data.Repositories;
 
+internal sealed record MeterProfile(int Id, string Code, string Customer, string Address, Option Route,
+    DateTime Installed, DateTime? Removed, decimal InitialReading);
+
+internal sealed record ContractProfile(int Id, string Code, string Customer, string Address, Option Route,
+    DateTime Effective, DateTime? End, TariffGroup Group);
+
 partial class OperationsRepository
 {
+    internal List<MeterProfile> Meters() => Query("""
+        SELECT c.ID, c.Serial, k.HoTen, p.DiaChi, t.ID, CONCAT(t.MaTuyen, N' · ', t.TenTuyen),
+            c.NgayLap, c.NgayThao, c.ChiSoBanDau
+        FROM dbo.CONG_TO c
+        JOIN dbo.DIEM_SU_DUNG p ON p.ID = c.PointID
+        JOIN dbo.KHACH_HANG k ON k.ID = p.CustomerID
+        JOIN dbo.TUYEN_GHI_DIEN t ON t.ID = p.RouteID
+        ORDER BY c.NgayLap DESC, c.ID DESC
+        """, r => new MeterProfile(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3),
+            new(r.GetInt32(4), r.GetString(5)), r.GetDateTime(6),
+            r.IsDBNull(7) ? null : r.GetDateTime(7), r.GetDecimal(8)));
+
+    internal List<ContractProfile> Contracts() => Query("""
+        SELECT h.ID, h.MaHopDong, k.HoTen, p.DiaChi, t.ID, CONCAT(t.MaTuyen, N' · ', t.TenTuyen),
+            h.NgayHieuLuc, h.NgayKetThuc, h.NhomGia
+        FROM dbo.HOP_DONG h
+        JOIN dbo.DIEM_SU_DUNG p ON p.ID = h.PointID
+        JOIN dbo.KHACH_HANG k ON k.ID = p.CustomerID
+        JOIN dbo.TUYEN_GHI_DIEN t ON t.ID = p.RouteID
+        ORDER BY h.NgayHieuLuc DESC, h.ID DESC
+        """, r => new ContractProfile(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3),
+            new(r.GetInt32(4), r.GetString(5)), r.GetDateTime(6),
+            r.IsDBNull(7) ? null : r.GetDateTime(7), TariffGroupMapping.FromCode(r.GetString(8))));
+
     internal List<ElectricProfile> Profiles() => Query("""
         SELECT p.ID, k.HoTen, p.DiaChi, t.ID, CONCAT(t.MaTuyen, N' · ', t.TenTuyen),
             h.MaHopDong, h.NhomGia, c.Serial, c.ChiSoBanDau, k.DienThoai, p.HoatDong,

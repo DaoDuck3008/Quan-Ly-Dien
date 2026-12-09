@@ -33,8 +33,25 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
 
     internal List<ElectricProfile> Profiles()
     {
-        if (session.Role == Role.Reader) throw new InvalidOperationException("Bạn không có quyền xem hồ sơ điện.");
+        RequireProfileViewer();
         return repository.Profiles();
+    }
+
+    internal List<MeterProfile> Meters()
+    {
+        RequireProfileViewer();
+        return repository.Meters();
+    }
+
+    internal List<ContractProfile> Contracts()
+    {
+        RequireProfileViewer();
+        return repository.Contracts();
+    }
+
+    private void RequireProfileViewer()
+    {
+        if (session.Role == Role.Reader) throw new InvalidOperationException("Bạn không có quyền xem hồ sơ điện.");
     }
 
     internal List<RatingPlan> Tariffs()
