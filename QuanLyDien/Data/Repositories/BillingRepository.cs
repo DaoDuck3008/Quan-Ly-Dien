@@ -107,6 +107,48 @@ partial class OperationsRepository
         EXEC dbo.QLD_DuyetDieuChinh @user, @request, @invoice, @approve, @reason
         """, ("@user", user), ("@request", request.Id), ("@invoice", request.InvoiceId), ("@approve", approve), ("@reason", reason));
 
+    internal List<RevenuePeriod> Revenue() => Query("""
+        WITH bills AS (
+            SELECT i.PeriodID, COUNT(*) AS Total, SUM(r.ChiSoCuoiKy - r.ChiSoDauKy) AS Usage,
+                SUM(i.TienTruocThue) AS Subtotal, SUM(i.TienThue) AS Tax, SUM(i.TongTien) AS Amount
+            FROM dbo.HOA_DON i JOIN dbo.CHI_SO_CONG_TO r ON r.ID = i.ReadingID GROUP BY i.PeriodID
+        ), receipts AS (
+            SELECT i.PeriodID, SUM(t.SoTien) AS Amount,
+                SUM(CASE WHEN t.HinhThuc = N'Tiền mặt' THEN t.SoTien ELSE 0 END) AS Cash,
+                SUM(CASE WHEN t.HinhThuc = N'Chuyển khoản' THEN t.SoTien ELSE 0 END) AS Transfer
+            FROM dbo.GIAO_DICH_THU t JOIN dbo.HOA_DON i ON i.ID = t.InvoiceID GROUP BY i.PeriodID
+        )
+        SELECT p.Nam, p.Thang, b.Total, b.Usage, b.Subtotal, b.Tax, b.Amount,
+            COALESCE(t.Amount, 0), COALESCE(t.Cash, 0), COALESCE(t.Transfer, 0)
+        FROM dbo.KY_GHI_DIEN p
+        JOIN bills b ON b.PeriodID = p.ID
+        LEFT JOIN receipts t ON t.PeriodID = p.ID
+        ORDER BY p.Nam DESC, p.Thang DESC
+        """, r => new RevenuePeriod(new(r.GetInt16(0), r.GetByte(1), 1), r.GetInt32(2), r.GetDecimal(3),
+            r.GetDecimal(4), r.GetDecimal(5), r.GetDecimal(6), r.GetDecimal(7), r.GetDecimal(8), r.GetDecimal(9)));
+
+    internal List<RevenueTier> RevenueByTier() => Query("""
+        SELECT p.Nam, p.Thang, g.Bac, SUM(c.SanLuong), SUM(c.ThanhTien)
+        FROM dbo.CHI_TIET_HOA_DON c
+        JOIN dbo.MUC_GIA g ON g.ID = c.TariffLineID
+        JOIN dbo.HOA_DON i ON i.ID = c.InvoiceID
+        JOIN dbo.KY_GHI_DIEN p ON p.ID = i.PeriodID
+        GROUP BY p.Nam, p.Thang, g.Bac
+        ORDER BY p.Nam DESC, p.Thang DESC, g.Bac
+        """, r => new RevenueTier(new(r.GetInt16(0), r.GetByte(1), 1), r.GetByte(2), r.GetDecimal(3),
+            r.GetDecimal(4)));
+
+    internal List<RevenueRoute> RevenueByRoute() => Query("""
+        SELECT p.Nam, p.Thang, CONCAT(t.MaTuyen, N' · ', t.TenTuyen), COUNT(*), SUM(i.TienTruocThue)
+        FROM dbo.HOA_DON i
+        JOIN dbo.KY_GHI_DIEN p ON p.ID = i.PeriodID
+        JOIN dbo.DIEM_SU_DUNG d ON d.ID = i.PointID
+        JOIN dbo.TUYEN_GHI_DIEN t ON t.ID = d.RouteID
+        GROUP BY p.Nam, p.Thang, t.MaTuyen, t.TenTuyen
+        ORDER BY p.Nam DESC, p.Thang DESC, t.MaTuyen
+        """, r => new RevenueRoute(new(r.GetInt16(0), r.GetByte(1), 1), r.GetString(2), r.GetInt32(3),
+            r.GetDecimal(4)));
+
     internal List<PeriodReport> Reports() => Query("""
         WITH meters AS (
             SELECT PeriodID, COUNT(*) AS Total, COUNT(ReadingID) AS Recorded FROM dbo.V_KY_CONG_TO GROUP BY PeriodID

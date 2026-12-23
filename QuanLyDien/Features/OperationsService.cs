@@ -205,6 +205,24 @@ internal sealed class OperationsService(OperationsRepository repository, UserSes
         repository.ReviewAdjustment(session.Id, request, approve, reason);
     }
 
+    internal List<RevenuePeriod> Revenue()
+    {
+        RequireManager();
+        return repository.Revenue();
+    }
+
+    internal List<RevenueTier> RevenueByTier()
+    {
+        RequireManager();
+        return repository.RevenueByTier();
+    }
+
+    internal List<RevenueRoute> RevenueByRoute()
+    {
+        RequireManager();
+        return repository.RevenueByRoute();
+    }
+
     internal List<PeriodReport> Reports()
     {
         RequireManager();

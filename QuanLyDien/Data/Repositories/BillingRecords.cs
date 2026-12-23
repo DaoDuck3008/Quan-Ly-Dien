@@ -30,5 +30,12 @@ internal sealed record AdjustmentRequest(int Id, int InvoiceId, string Customer,
 internal sealed record PeriodReport(DateTime Month, DateTime Start, DateTime End, int Recorded, int Meters,
     int Invoices, decimal Usage, decimal Total, decimal Paid);
 
+internal sealed record RevenuePeriod(DateTime Month, int Invoices, decimal Usage, decimal Subtotal, decimal Tax,
+    decimal Total, decimal Paid, decimal Cash, decimal Transfer);
+
+internal sealed record RevenueTier(DateTime Month, int Level, decimal Usage, decimal Amount);
+
+internal sealed record RevenueRoute(DateTime Month, string Route, int Invoices, decimal Subtotal);
+
 internal sealed record RouteReport(DateTime Month, string Route, int Recorded, int Meters, int Invoices,
     decimal Usage, decimal Total, decimal Paid);

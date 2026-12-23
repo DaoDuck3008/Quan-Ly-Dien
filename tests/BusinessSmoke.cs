@@ -179,6 +179,16 @@ internal static class BusinessSmoke
         var zero = clerk.Invoices().Single(i => i.Contract == "SMOKE-CONTRACT" && i.Month.Month == 1);
         Check(zero.Total == 0 && zero.Lines.Count == 0, "Zero consumption produces a zero invoice");
         Check(manager.Reports().Any(r => r.Month == new DateTime(2026, 12, 1) && r.Paid >= amount), "Report reflects payment");
+        var summaries = manager.Reports().ToDictionary(r => r.Month);
+        var revenue = manager.Revenue();
+        var tiers = manager.RevenueByTier();
+        var routes = manager.RevenueByRoute();
+        Check(revenue.Count > 0 && revenue.All(p => p.Total == p.Subtotal + p.Tax
+                && p.Total == summaries[p.Month].Total && p.Paid == summaries[p.Month].Paid
+                && p.Usage == summaries[p.Month].Usage && p.Cash + p.Transfer <= p.Paid
+                && p.Subtotal == tiers.Where(t => t.Month == p.Month).Sum(t => t.Amount)
+                && p.Subtotal == routes.Where(r => r.Month == p.Month).Sum(r => r.Subtotal)),
+            "Revenue report matches invoices, tiers, routes and the summary report");
 
         clerk.SaveProfile(null, "Smoke Five Tiers", "Smoke Address", null, route.Id, "SMOKE-TIERS",
             TariffGroup.SinhHoat, "SMOKE-TIERS-METER", 0, new DateTime(2026, 12, 9));
@@ -222,8 +232,8 @@ internal static class BusinessSmoke
         {
             var menu = (FlowLayoutPanel)typeof(MainForm).GetField("menu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(adminForm)!;
             Check(menu.Controls.Cast<Control>().Select(c => c.Text).Order().SequenceEqual(
-                new[] { "Hồ sơ", "Công tơ", "Hợp đồng", "Biểu giá", "Kỳ ghi điện", "Chỉ số", "Hóa đơn", "Điều chỉnh", "Báo cáo", "Tài khoản" }.Order()),
-                "Admin sees all ten navigation pages");
+                new[] { "Hồ sơ", "Công tơ", "Hợp đồng", "Biểu giá", "Kỳ ghi điện", "Chỉ số", "Hóa đơn", "Điều chỉnh", "Báo cáo", "Doanh thu", "Tài khoản" }.Order()),
+                "Admin sees all eleven navigation pages");
             var adminPages = new FeaturePages(adminForm, Role.Admin, admin);
             var actions = (GridAction[])typeof(FeaturePages).GetMethod("InvoiceActions", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .Invoke(adminPages, [tiersInvoice])!;

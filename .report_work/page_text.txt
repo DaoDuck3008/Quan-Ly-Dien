@@ -1,0 +1,1637 @@
+PAGE 1
+TRƯỜNG ĐẠI HỌC TÀI CHÍNH NGÂN HÀNG HÀ NỘI
+VIỆN CÔNG NGHỆ THÔNG TIN
+BÁO CÁO BÀI TẬP LỚN
+Môn học: Ứng dụng tin học trong Tài chính ngân hàng
+Đề tài:
+XÂY DỰNG HỆ THỐNG QUẢN LÝ BÁN ĐIỆN
+Nhóm sinh viên thực hiện: Nhóm 01
+Lớp: D.12.48.04 
+Giảng viên hướng dẫn: Ths. Nguyễn Vũ Kiều Hạnh
+Năm học: 2026 – 2027
+
+PAGE 2
+BẢNG THÀNH VIÊN NHÓM VÀ PHÂN CÔNG CÔNG VIỆC
+Bảng 1. Phân công công việc của các thành viên
+S
+T
+T
+Họ tên MSV Công việc
+1 Đào Anh Đức
+(Nhóm trưởng)
+2354800008 • Điều phối, tổng hợp báo cáo.
+• Mô tả bài toán, yêu cầu hệ thống.
+• Xây dựng UC tổng quát, phân rã UC.
+• Lập trình chính, tích hợp phần mềm.
+2 Lương Thế 
+Cường
+2354800… • Thiết kế CSDL, biểu đồ ERD.
+• Xây dựng script SQL.
+• Lập trình chính, kiểm tra tính tiền điện.
+3 Phạm Ngọc Hải 2354800210 • Phân tích UC ghi và xác nhận chỉ số.
+• Vẽ sequence, activity cho 4 UC: tạo biểu giá, 
+tạo kỳ ghi, ghi và xác nhận chỉ số.
+• Thiết kế giao diện đăng nhập, hồ sơ, chỉ số.
+4 Nguyễn Tùng 
+Dương
+2354800239 • Phân tích UC thanh toán, yêu cầu và duyệt điều 
+chỉnh.
+• Vẽ sequence, activity tương ứng.
+• Thiết kế giao diện kỳ ghi, hóa đơn, thanh toán.
+• Chạy thử, chụp ảnh kết quả.
+5 Bùi Nguyễn 
+Minh Hiếu
+2354800… • Phân tích UC tạo biểu giá điện.
+• Phân tích UC tạo kỳ ghi điện.
+MSV của Lương Thế Cường và Bùi Nguyễn Minh Hiếu cần bổ sung các chữ số còn thiếu.
+
+PAGE 3
+MỤC LỤC
+CHƯƠNG I. ĐẶT BÀI TOÁN..............................................................................................1
+1.1. Bối cảnh ......................................................................................................................1
+1.2. Mô tả yêu cầu..............................................................................................................6
+1.3. Phạm vi .......................................................................................................................7
+1.3.1. Phạm vi bài tập ....................................................................................................7
+1.3.2. Giới hạn ...............................................................................................................7
+CHƯƠNG II. PHÂN TÍCH & THIẾT KẾ HỆ THỐNG.......................................................8
+2.1. Xác định tác nhân hệ thống.........................................................................................8
+2.2. Biểu đồ UC tổng quát .................................................................................................9
+2.3. Phân rã các UC .........................................................................................................10
+2.4. Xây dựng kịch bản và biểu đồ ..................................................................................11
+2.4.1. Tạo biểu giá điện ...............................................................................................11
+2.4.2. Tạo kỳ ghi điện...................................................................................................13
+2.4.3. Ghi chỉ số công tơ..............................................................................................15
+2.4.4. Xác nhận chỉ số công tơ.....................................................................................17
+2.4.5. Thanh toán hóa đơn...........................................................................................20
+2.4.6. Yêu cầu điều chỉnh chỉ số ..................................................................................23
+2.4.7. Duyệt yêu cầu điều chỉnh chỉ số ........................................................................25
+2.5. Thiết kế cơ sở dữ liệu ...............................................................................................28
+2.5.1. Người dùng ........................................................................................................28
+2.5.2. Khách hàng........................................................................................................28
+2.5.3. Tuyến ghi điện....................................................................................................29
+2.5.4. Kỳ ghi điện.........................................................................................................29
+2.5.5. Phiên bản giá.....................................................................................................29
+2.5.6. Điểm sử dụng .....................................................................................................30
+2.5.7. Hợp đồng ...........................................................................................................30
+2.5.8. Công tơ...............................................................................................................31
+2.5.9. Phân công tuyến.................................................................................................31
+2.5.10. Chỉ số công tơ ..................................................................................................32
+2.5.11. Mức giá ............................................................................................................33
+
+PAGE 4
+2.5.12. Hóa đơn ...........................................................................................................33
+2.5.13. Chi tiết hóa đơn ...............................................................................................34
+2.5.14. Giao dịch thu ...................................................................................................35
+2.5.15. Yêu cầu điều chỉnh...........................................................................................35
+2.5.16. Biểu đồ ERD ....................................................................................................37
+2.5.17. Mối quan hệ giữa các bảng .............................................................................38
+2.6. Thiết kế giao diện .....................................................................................................39
+2.6.1. Giao diện đăng nhập..........................................................................................39
+2.6.2. Giao diện quản lý hồ sơ sử dụng điện ...............................................................39
+2.6.3. Giao diện kỳ ghi điện và phân công tuyến.........................................................40
+2.6.4. Giao diện ghi và xác nhận chỉ số.......................................................................41
+2.6.5. Giao diện hóa đơn và thanh toán ......................................................................41
+CHƯƠNG III. CÀI ĐẶT PHẦN MỀM...............................................................................42
+3.1. Công cụ và môi trường phát triển .............................................................................42
+3.2. Cấu trúc thư mục chính.............................................................................................42
+3.3. Kết quả đạt được .......................................................................................................44
+3.3.1. Tạo mới hồ sơ sử dụng điện...............................................................................44
+3.3.2. Kiểm tra biểu giá, kỳ ghi điện và phân công tuyến............................................45
+3.3.3. Nhập chỉ số công tơ ...........................................................................................46
+3.3.4. Xác nhận chỉ số và lập hóa đơn.........................................................................46
+3.3.5. Tra cứu và kiểm tra tiền điện.............................................................................47
+3.3.6. Ghi nhận thanh toán toàn bộ hóa đơn...............................................................48
+3.3.7. Xem trước và in hóa đơn thanh toán .................................................................48
+3.4. Kiểm thử các chức năng chính..................................................................................50
+3.4.1. Đăng nhập và phân quyền .................................................................................50
+3.4.2. Hồ sơ và kỳ ghi điện...........................................................................................51
+3.4.3. Ghi và xác nhận chỉ số.......................................................................................52
+3.4.4. Thanh toán và in hóa đơn ..................................................................................53
+DANH MỤC BẢNG BIỂU .................................................................................................54
+DANH MỤC HÌNH ẢNH ...................................................................................................55
+
+PAGE 5
+
+
+PAGE 6
+1
+CHƯƠNG I. ĐẶT BÀI TOÁN
+1.1. Bối cảnh
+Bài toán tính tiền điện được đặt tại một chi nhánh điện lực phục vụ nhiều 
+khách hàng trên các tuyến ghi điện. Mỗi điểm sử dụng điện có địa chỉ, mã nhận diện 
+và một công tơ chính tại một thời điểm. Chi nhánh theo dõi lượng điện khách hàng 
+sử dụng qua từng kỳ và lập hóa đơn để thu tiền.
+a) Khách hàng đề nghị cấp điện
+Khi có nhu cầu mua điện, khách hàng điền Phiếu đề nghị cấp điện và nộp 
+cho chi nhánh. Phiếu ghi thông tin người đề nghị, địa chỉ mua điện, mục đích sử 
+dụng, công suất đăng ký, phương thức thanh toán và hình thức nhận thông báo. 
+Nhân viên dùng địa chỉ để xác định điểm sử dụng điện và dùng mục đích sử dụng 
+để xác định nhóm giá phù hợp khi lập hồ sơ.
+Hình 1.1. Phiếu đề nghị cấp điện
+
+PAGE 7
+2
+b) Chi nhánh lập hồ sơ sử dụng điện
+Sau khi tiếp nhận đề nghị và hoàn tất thủ tục cấp điện, chi nhánh lập hợp 
+đồng mua bán điện, ghi nhận công tơ và chỉ số bàn giao tại điểm sử dụng. Hồ sơ 
+hợp đồng liên kết khách hàng, địa chỉ sử dụng điện và công tơ. Đây là căn cứ để 
+nhân viên tìm đúng công tơ khi ghi điện và để bộ phận nghiệp vụ lập hóa đơn cho 
+đúng khách hàng.
+Hình 1.2. Hợp đồng mua bán điện
+(Ảnh trên chỉ là Mẫu rút gọn lấy những nội dung chính của hợp đồng. Trên 
+thực tế một hợp đồng còn chứa các điều khoản sử dụng và cam kết. Mẫu hợp đồng 
+thực tế dài tổng cộng 13 trang, với quy mô bài toán và phục vụ minh họa bài toán 
+sẽ chỉ lấy hợp đồng minh họa như trên) Chi tiết hợp đồng thực tế.
+c) Nhân viên ghi điện thực hiện đo
+
+PAGE 8
+3
+Bắt đầu một kỳ ghi điện mới (thông thường là một tháng kéo dài từ 28 đến 
+31 ngày), Quản lý tạo một kỳ ghi điện mới, danh sách điểm sử dụng đang hoạt động 
+được chia theo tuyến, sau đó, giao cho nhân viên ghi điện tới từng hộ dân cư thực 
+hiện đo chỉ số điện rồi nhập chỉ số lên hệ thống.
+Từ chỉ số điện cuối kỳ cũ và chi số điện mới được ghi bởi nhân viên ghi điện, 
+hệ thống tính toán giá điện theo bảng giá điện cung cấp bởi Quản lý chi nhánh.
+
+PAGE 9
+4
+Với một công tơ không phát sinh thay thế trong kỳ:
+Điện năng tiêu thụ (kWh) = Chỉ số cuối kỳ − Chỉ số đầu kỳ
+Nếu chỉ số mới nhỏ hơn chỉ số cũ, chương trình dừng tính tự động và yêu 
+cầu kiểm tra số liệu. 
+d) Kiểm duyệt và lập hóa đơn khách hàng
+Sau khi hệ thống tính toán điện năng tiêu thụ dựa theo chỉ số nhập của nhân 
+viên ghi điện. Hóa đơn điện chưa được tạo ngay mà phải được thông qua quá trình 
+kiểm tra xác minh của nhân viên nghiệp vụ, đảm bảo và xác nhận số liệu và khóa dữ 
+liệu không cho sửa đổi sau đó. 
+e) Lập hóa đơn
+Từ lượng điện năng tiêu thụ, áp dụng theo bảng giá điện tăng lũy tiến, 
+chương trình phân bổ sản lượng vào từng khoảng rồi cộng các thành phần theo công 
+thức như sau: 
+Tiền trước thuế = Tổng (kWh thuộc khoảng giá × đơn giá của khoảng đó)
+Thuế = Tiền trước thuế × Thuế suất
+Số tiền cần thanh toán = Tiền trước thuế + Thuế
+Ví dụ, Giả sử một hộ gia đình có 5 người sử dụng điện trong kỳ tháng 
+12/2026. Chỉ số công tơ đầu kỳ là 3.480 kWh và chỉ số công tơ cuối kỳ là 3.830 
+kWh. Sản lượng điện tiêu thụ trong kỳ được xác định như sau:
+Sản lượng điện tiêu thụ = 3.830 − 3.480 = 350 kWh.
+Tiền điện được tính theo biểu giá bán lẻ điện sinh hoạt 5 bậc quy định tại 
+Quyết định số 2892/QĐ-BCT ngày 31/10/2026 của Bộ Công Thương, áp dụng từ 
+ngày 01/11/2026. Các đơn giá dưới đây chưa bao gồm thuế giá trị gia tăng.
+Bảng 1.1. Tính tiền điện theo bậc cho sản lượng 350 kWh
+Bậc Khoảng tiêu thụ Đơn giá (đồng/kWh) kWh Thành tiền (đồng)
+1 Đến 100 kWh 1.901 100 190.100
+2 Từ 101 đến 200 kWh 2.289 100 228.900
+3 Từ 201 đến 400 kWh 2.894 150 434.100
+4 Từ 401 đến 700 kWh 3.456 0 0
+5 Từ 701 kWh trở lên 3.844 0 0
+Tổng cộng 350 853.100
+
+PAGE 10
+5
+Theo cách tính lũy tiến, 100 kWh đầu tiên được tính theo đơn giá bậc 1, 100 
+kWh tiếp theo được tính theo đơn giá bậc 2 và 150 kWh còn lại được tính theo đơn 
+giá bậc 3. Hộ gia đình tiêu thụ 350 kWh nên không phát sinh tiền điện ở bậc 4 và 
+bậc 5. Nhu vậy:
+Tiền điện trước thuế = 100 × 1.901 + 100 × 2.289 + 150 × 2.894 = 853.100 đồng.
+Thuế giá trị gia tăng = 853.100 × 8% = 68.248 đồng.
+Tổng tiền phải thanh toán = 853.100 + 68.248 = 921.348 đồng.
+f) Khách hàng tới thanh toán hóa đơn điện
+Khi khách hàng tới nộp tiền, thu ngân ghi nhận giao dịch và xuất hóa đơn 
+điện bản giấy cho khách hàng từ hệ thống.
+Hình 1.3. Mẫu hóa đơn tiền điện
+
+PAGE 11
+6
+1.2. Mô tả yêu cầu
+a) Các tác nhân
+- Khách hàng sử dụng điện
+- Quản lý chi nhánh
+- Nhân viên ghi điện
+- Nhân viên nghiệp vụ
+- Nhân viên thu ngân
+b) Các chức năng
+1. Khách hàng gửi tiền
+- Lập đơn cấp điện
+- Thanh toán tiền điện
+(Thực hiện gián tiếp qua nhân viên nghiệp vụ và nhân viên thu ngân)
+2. Quản lý chi nhánh
+- Đăng nhập / đăng xuất
+- Tạo và quản lý kì ghi điện
+- Tạo và quản lý biểu giá điện
+- Phân công tuyến ghi
+- Xem báo cáo cuối kỳ
+3. Nhân viên ghi điện
+- Đăng nhập / đăng xuất
+- Xem tuyến được giao
+- Ghi chỉ số công tơ
+4. Nhân viên nghiệp vụ
+- Đăng nhập / đăng xuất
+- Xác nhận chỉ số công tơ
+- Tạo mới và quản lý hồ sơ điện khách hàng
+5. Nhân viên thu ngân
+- Đăng nhập / đăng xuất
+- Tra cứu hóa đơn 
+- Thanh toán hóa đơn
+
+PAGE 12
+7
+c) Các đối tượng
+- Khách hàng
+- Quản lý chi nhánh
+- Nhân viên ghi điện, Nhân viên nghiệp vụ, Nhân viên thu ngân
+- Công tơ điện
+- Hóa đơn
+- Bảng giá điện
+- Kỳ ghi điện
+1.3. Phạm vi
+1.3.1. Phạm vi bài tập
+Chỉ mô hình hóa hoạt động của một chi nhánh; nhân viên được gán vào từng tổ 
+hoặc tuyến ghi điện.
+Giả định mỗi điểm sử dụng đang hoạt động có một hợp đồng và một công tơ 
+chính tại một thời điểm.
+Số đo công tơ được nhập thủ công bởi nhân viên. 
+Kỳ tính cước được tổ chức theo tháng; hệ thống lưu ngày ghi thực tế để phục vụ 
+đối chiếu.
+Bảng giá có thể gồm một mức giá hoặc nhiều khoảng sản lượng. Loại giá được 
+chọn dựa trên mục đích sử dụng đã đăng ký.
+Hóa đơn được tạo sau khi chỉ số đã qua bước kiểm tra và được xác nhận.
+Thanh toán trong phạm vi bài tập là thao tác ghi nhận nội bộ, không kết nối ngân 
+hàng. Mỗi hóa đơn được thu đủ tiền trong một lần; hệ thống không hỗ trợ trả góp 
+hoặc ghi nhận khoản nộp thiếu. Nếu khách hàng không thanh toán đủ, hóa đơn giữ 
+trạng thái chưa thanh toán. Về nghiệp vụ, chi nhánh xử lý ngừng cấp điện khi 
+khách hàng không hoàn thành nghĩa vụ thanh toán; chức năng tự động cắt điện do 
+nợ tiền chưa được cài đặt trong phiên bản hiện tại.
+1.3.2. Giới hạn
+Không điều khiển thiết bị đo điện và không tự động thu thập số liệu từ xa.
+Không xử lý thiết kế, vận hành hoặc bảo trì mạng lưới điện.
+Không triển khai chức năng thanh toán trực tuyến, gửi tin nhắn thật hoặc phát 
+hành hóa đơn điện tử theo chuẩn tích hợp bên ngoài.
+Không quản lý nhiều chi nhánh trong cùng một cơ sở dữ liệu.
+
+PAGE 13
+8
+CHƯƠNG II. PHÂN TÍCH & THIẾT KẾ HỆ THỐNG
+2.1. Xác định tác nhân hệ thống
+Hệ thống tính tiền điện được sử dụng nội bộ tại chi nhánh điện lực. Các tác 
+nhân trực tiếp sử dụng hệ thống gồm bốn nhóm sau.
+a) Quản lý chi nhánh
+Tạo tài khoản và phân quyền cho nhân viên.
+Phân công tuyến ghi điện, quản lý danh mục và biểu giá điện.
+Duyệt yêu cầu điều chỉnh và xem báo cáo tổng hợp của toàn chi nhánh.
+b) Nhân viên ghi điện
+Xem danh sách các điểm sử dụng điện thuộc tuyến được giao.
+Nhập chỉ số công tơ, ngày ghi và ghi chú hiện trường.
+Gửi bản ghi chỉ số cho nhân viên nghiệp vụ kiểm tra.
+c) Nhân viên nghiệp vụ
+Quản lý thông tin hợp đồng sử dụng điện.
+Kiểm tra bản ghi chỉ số và xử lý các trường hợp bất thường.
+Chốt dữ liệu của kỳ và lập hóa đơn từ các chỉ số đã được xác nhận.
+d) Thu ngân
+Tra cứu hóa đơn và số tiền khách hàng còn phải nộp.
+Ghi nhận thu đủ tiền hóa đơn trong một lần và in hóa đơn thanh toán.
+Đối chiếu số tiền đã thu và số tiền còn phải thu trên từng hóa đơn.
+Trong hệ thống hiện tại, Khách hàng không được tính làm tác nhân hệ thống, với 
+phạm vi của bài toán, hệ thống là 1 phần mềm quản lý nội bộ. Khách hàng muốn 
+theo dõi hóa đơn, phải thông qua tác nhân Thu ngân.
+
+PAGE 14
+9
+2.2. Biểu đồ UC tổng quát
+Hình 2.1. Biểu đồ use case tổng quát
+
+PAGE 15
+10
+2.3. Phân rã các UC
+Hình 2.2. Phân rã các use case
+
+PAGE 16
+11
+2.4. Xây dựng kịch bản và biểu đồ
+Trong phạm vi bài tập, chỉ xử lý điều chỉnh chỉ số khi hóa đơn chưa phát sinh khoản 
+thu và công tơ chưa có bản ghi ở kỳ sau. Khi duyệt, hệ thống dùng lại biểu giá và 
+thuế suất đã áp dụng trên hóa đơn ban đầu.
+2.4.1. Tạo biểu giá điện
+a) Bảng đặc tả
+Bảng 2.1. Đặc tả use case – Tạo biểu giá điện
+Tên UC Tạo biểu giá điện
+Mục đích Thêm biểu giá sinh hoạt 5 bậc để tính tiền cho kỳ áp dụng.
+Tác nhân Quản lý chi nhánh
+Mô tả chung Quản lý nhập thông tin biểu giá và các bậc tiêu thụ. Hệ thống kiểm tra 
+rồi lưu phiên bản mới.
+Tiền điều 
+kiện
+Quản lý đã đăng nhập và có quyền quản lý biểu giá.
+Điều kiện bảo 
+đảm thành 
+công
+Các bậc liên tục từ 0 kWh, bậc cuối không có giới hạn trên, đơn giá 
+dương và thời gian áp dụng không chồng lấn với biểu giá cùng loại.
+Kích hoạt Quản lý chọn Tạo biểu giá điện.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Chọn Tạo biểu giá điện.
+3. Nhập tên, thời gian hiệu lực, 
+khoảng tiêu thụ và đơn giá từng 
+bậc. Chọn Lưu.
+2. Hiển thị biểu mẫu tạo biểu giá.
+4. Kiểm tra khoảng tiêu thụ, đơn 
+giá và thời gian hiệu lực.
+5. Lưu phiên bản biểu giá và các 
+bậc giá. Thông báo tạo thành 
+công.
+Ngoại lệ Nhập khoảng tiêu thụ bị hở hoặc 
+trùng, đơn giá không hợp lệ hoặc 
+hiệu lực bị chồng lấn.
+Chỉ rõ dữ liệu cần sửa và giữ lại 
+thông tin đã nhập.
+Mức độ sử 
+dụng
+Khi có biểu giá mới.
+
+PAGE 17
+12
+b) Biểu đồ tuần tự
+Hình 2.3. Biểu đồ tuần tự – Tạo biểu giá điện
+c) Biểu đồ hoạt động
+Hình 2.4. Biểu đồ hoạt động – Tạo biểu giá điện
+
+PAGE 18
+13
+2.4.2. Tạo kỳ ghi điện
+a) Bảng đặc tả
+Bảng 2.2. Đặc tả use case – Tạo kỳ ghi điện
+Tên UC Tạo kỳ ghi điện
+Mục đích Khởi tạo kỳ ghi điện theo tháng cho chi nhánh.
+Tác nhân Quản lý chi nhánh
+Mô tả chung Quản lý nhập tháng, năm và thời gian ghi chỉ số. Hệ thống tạo kỳ để 
+có thể phân công tuyến.
+Tiền điều 
+kiện
+Quản lý đã đăng nhập và có quyền quản lý kỳ ghi điện.
+Điều kiện bảo 
+đảm thành 
+công
+Tháng và năm hợp lệ, chưa có kỳ cùng tháng và năm tại chi nhánh, 
+ngày bắt đầu không sau ngày kết thúc.
+Kích hoạt Quản lý chọn Tạo kỳ ghi điện.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Chọn Tạo kỳ ghi điện.
+3. Nhập tháng, năm, ngày bắt đầu 
+và ngày kết thúc ghi điện. Chọn 
+Lưu.
+2. Hiển thị biểu mẫu tạo kỳ.
+4. Kiểm tra thời gian ghi và đối 
+chiếu kỳ đã tồn tại.
+5. Lưu kỳ ghi điện mới. Thông 
+báo tạo thành công.
+Ngoại lệ Chọn tháng và năm đã có kỳ hoặc 
+nhập khoảng ngày không hợp lệ.
+Thông báo lý do và yêu cầu sửa 
+thông tin.
+Mức độ sử 
+dụng
+Một lần mỗi tháng.
+
+PAGE 19
+14
+b) Biểu đồ tuần tự
+Hình 2.5. Biểu đồ tuần tự – Tạo kỳ ghi điện
+c) Biểu đồ hoạt động
+Hình 2.6. Biểu đồ hoạt động – Tạo kỳ ghi điện
+
+PAGE 20
+15
+2.4.3. Ghi chỉ số công tơ
+a) Bảng đặc tả
+Bảng 2.3. Đặc tả use case – Ghi chỉ số công tơ
+Tên UC Ghi chỉ số công tơ
+Mục đích Ghi chỉ số cuối kỳ và gửi nhân viên nghiệp vụ kiểm tra.
+Tác nhân Nhân viên ghi điện
+Mô tả chung Nhân viên chọn công tơ thuộc tuyến được giao, nhập số liệu thực tế và 
+gửi bản ghi.
+Tiền điều 
+kiện
+Nhân viên đã đăng nhập, kỳ đang mở và tuyến đã được phân công cho 
+nhân viên.
+Điều kiện bảo 
+đảm thành 
+công
+Có chỉ số đầu kỳ, ngày ghi thuộc thời gian ghi của kỳ, chỉ số cuối kỳ 
+không nhỏ hơn chỉ số đầu kỳ. Mỗi công tơ có tối đa một bản ghi trong 
+kỳ.
+Kích hoạt Nhân viên chọn công tơ cần ghi trên tuyến được giao.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Chọn kỳ, tuyến và công tơ cần 
+ghi.
+3. Nhập chỉ số cuối kỳ, ngày ghi 
+và ghi chú nếu có. Chọn Gửi.
+2. Hiển thị công tơ, chỉ số đầu kỳ 
+và bản ghi bị trả lại nếu có.
+4. Kiểm tra phân công, ngày ghi, 
+chỉ số và bản ghi đã có trong kỳ.
+5. Tính sản lượng dự kiến. Lưu 
+bản ghi mới hoặc cập nhật bản 
+ghi bị trả lại sang Chờ xác nhận.
+Ngoại lệ Thiếu chỉ số đầu kỳ, chỉ số cuối 
+kỳ nhỏ hơn chỉ số đầu kỳ hoặc 
+công tơ đã có bản ghi chờ xác 
+nhận hay đã xác nhận.
+Thông báo lý do và giữ dữ liệu 
+hiện có.
+Mức độ sử 
+dụng
+Đối với từng công tơ trong kỳ.
+
+PAGE 21
+16
+b) Biểu đồ tuần tự
+Hình 2.7. Biểu đồ tuần tự – Ghi chỉ số công tơ
+c) Biểu đồ hoạt động
+Hình 2.8. Biểu đồ hoạt động – Ghi chỉ số công tơ
+
+PAGE 22
+17
+2.4.4. Xác nhận chỉ số công tơ
+a) Bảng đặc tả
+Bảng 2.4. Đặc tả use case – Xác nhận chỉ số công tơ
+Tên UC Xác nhận chỉ số công tơ
+Mục đích Xác nhận số liệu hợp lệ và lập hóa đơn tiền điện.
+Tác nhân Nhân viên nghiệp vụ
+Mô tả chung Nhân viên kiểm tra bản ghi chờ xác nhận. Khi xác nhận, hệ thống tự 
+tính tiền và tạo hóa đơn.
+Tiền điều 
+kiện
+Nhân viên đã đăng nhập và bản ghi đang Chờ xác nhận.
+Điều kiện bảo 
+đảm thành 
+công
+Chỉ số hợp lệ, có biểu giá và thuế suất áp dụng, chưa có hóa đơn cho 
+điểm sử dụng điện trong kỳ.
+Kích hoạt Nhân viên mở một bản ghi chờ xác nhận.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Mở bản ghi chờ xác nhận.
+3. Đối chiếu số liệu và chọn Xác 
+nhận.
+2. Hiển thị chỉ số đầu kỳ, chỉ số 
+cuối kỳ, sản lượng và ghi chú.
+4. Kiểm tra trạng thái, biểu giá, 
+thuế suất và hóa đơn trùng.
+5. Tính tiền theo từng bậc và tiền 
+thuế. Lưu hóa đơn cùng trạng thái 
+Đã xác nhận và khóa sửa trực tiếp 
+chỉ số.
+Luồng thay 
+thế
+Chọn Trả lại và nhập lý do. Lưu trạng thái Trả lại kèm lý do 
+để nhân viên ghi điện kiểm tra và 
+gửi lại.
+Ngoại lệ Thiếu biểu giá hoặc thuế suất, 
+trùng hóa đơn hoặc lưu thất bại.
+Báo lỗi và giữ trạng thái Chờ xác 
+nhận nếu lần xử lý không thành 
+công.
+Mức độ sử 
+dụng
+Đối với từng bản ghi được gửi.
+
+PAGE 23
+18
+b) Biểu đồ tuần tự
+Hình 2.9. Biểu đồ tuần tự – Xác nhận chỉ số công tơ
+
+PAGE 24
+19
+c) Biểu đồ hoạt động
+Hình 2.10. Biểu đồ hoạt động – Xác nhận chỉ số công tơ
+
+PAGE 25
+20
+2.4.5. Thanh toán hóa đơn
+a) Bảng đặc tả
+Bảng 2.5. Đặc tả use case – Thanh toán hóa đơn
+Tên UC Thanh toán hóa đơn
+Mục đích Ghi nhận thu đủ tiền hóa đơn trong một lần và cập nhật trạng thái đã 
+thanh toán.
+Tác nhân Thu ngân
+Mô tả chung Thu ngân chọn hóa đơn, chọn hình thức thanh toán và ghi nhận toàn 
+bộ số còn phải thu; có thể in hóa đơn sau khi lưu thành công.
+Tiền điều 
+kiện
+Thu ngân đã đăng nhập và hóa đơn đã được lập.
+Điều kiện bảo 
+đảm thành 
+công
+Hóa đơn còn phải thu, không chờ duyệt điều chỉnh và số tiền thu bằng 
+toàn bộ số còn phải thu tại thời điểm ghi nhận.
+Kích hoạt Thu ngân chọn Thanh toán trên hóa đơn cần thu tiền.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Tra cứu và chọn hóa đơn.
+3. Chọn Tiền mặt hoặc Chuyển 
+khoản và chọn Lưu để thu đủ tiền 
+một lần.
+2. Hiển thị tổng tiền, tiền đã thu 
+và số còn phải thu.
+4. Kiểm tra số tiền thu bằng toàn 
+bộ số còn phải thu hiện tại.
+5. Lưu khoản thu cùng lúc với 
+cập nhật số dư và trạng thái hóa 
+đơn. Mở xem trước hóa đơn để in 
+nếu cần.
+Ngoại lệ Hóa đơn đã thanh toán đủ, thu 
+thiếu, thu thừa, hóa đơn chờ điều 
+chỉnh hoặc lưu thất bại.
+Báo lỗi và không ghi nhận khoản 
+thu.
+Mức độ sử 
+dụng
+Một lần cho mỗi hóa đơn còn phải thu.
+
+PAGE 26
+21
+b) Biểu đồ tuần tự
+Hình 2.11. Biểu đồ tuần tự – Thanh toán hóa đơn
+c) Biểu đồ hoạt động
+Hình 2.12. Biểu đồ hoạt động – Thanh toán hóa đơn
+
+PAGE 27
+22
+
+PAGE 28
+23
+2.4.6. Yêu cầu điều chỉnh chỉ số
+a) Bảng đặc tả
+Bảng 2.6. Đặc tả use case – Yêu cầu điều chỉnh chỉ số
+Tên UC Yêu cầu điều chỉnh chỉ số
+Mục đích Gửi quản lý xem xét sai sót phát hiện sau khi lập hóa đơn.
+Tác nhân Nhân viên nghiệp vụ
+Mô tả chung Nhân viên chọn chỉ số đã xác nhận, nhập chỉ số cuối kỳ đề nghị và lý 
+do điều chỉnh.
+Tiền điều 
+kiện
+Nhân viên đã đăng nhập, bản ghi đã xác nhận và có hóa đơn tương 
+ứng.
+Điều kiện bảo 
+đảm thành 
+công
+Chỉ số mới khác chỉ số hiện tại, không thấp hơn chỉ số đầu kỳ, có lý 
+do và chưa có yêu cầu chờ duyệt cho bản ghi. Hóa đơn chưa phát sinh 
+khoản thu và công tơ chưa có bản ghi ở kỳ sau.
+Kích hoạt Nhân viên chọn Yêu cầu điều chỉnh trên bản ghi đã lập hóa đơn.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Chọn bản ghi đã xác nhận và 
+mở chức năng điều chỉnh.
+3. Nhập chỉ số cuối kỳ đề nghị, lý 
+do và chọn Gửi.
+2. Hiển thị chỉ số đầu kỳ, chỉ số 
+cuối kỳ hiện tại và hóa đơn liên 
+quan.
+4. Kiểm tra chỉ số đề nghị, lý do, 
+yêu cầu đang chờ, khoản thu và 
+bản ghi kỳ sau.
+5. Lưu yêu cầu ở trạng thái Chờ 
+duyệt. Giữ nguyên chỉ số và hóa 
+đơn hiện hành.
+Ngoại lệ Chỉ số không hợp lệ, thiếu lý do, 
+đã có yêu cầu chờ duyệt, hóa đơn 
+đã có khoản thu hoặc công tơ đã 
+có bản ghi kỳ sau.
+Báo rõ nguyên nhân và không tạo 
+yêu cầu.
+Mức độ sử 
+dụng
+Khi phát hiện sai sót sau khi lập hóa đơn.
+
+PAGE 29
+24
+b) Biểu đồ tuần tự
+Hình 2.13. Biểu đồ tuần tự – Yêu cầu điều chỉnh chỉ số
+c) Biểu đồ hoạt động
+Hình 2.14. Biểu đồ hoạt động – Yêu cầu điều chỉnh chỉ số
+
+PAGE 30
+25
+2.4.7. Duyệt yêu cầu điều chỉnh chỉ số
+a) Bảng đặc tả
+Bảng 2.7. Đặc tả use case – Duyệt yêu cầu điều chỉnh chỉ số
+Tên UC Duyệt yêu cầu điều chỉnh chỉ số
+Mục đích Xem xét yêu cầu và cập nhật số tiền phải thu khi việc điều chỉnh được 
+chấp thuận.
+Tác nhân Quản lý chi nhánh
+Mô tả chung Quản lý đối chiếu số liệu cũ, số liệu đề nghị và lý do. Khi duyệt, hệ 
+thống tính lại hóa đơn bằng biểu giá và thuế suất đã áp dụng ban đầu.
+Tiền điều kiện Quản lý đã đăng nhập và yêu cầu đang Chờ duyệt.
+Điều kiện bảo 
+đảm thành 
+công
+Chỉ số đề nghị vẫn hợp lệ, hóa đơn chưa có khoản thu và công tơ 
+chưa có bản ghi ở kỳ sau tại thời điểm duyệt.
+Kích hoạt Quản lý mở một yêu cầu chờ duyệt.
+Hành động của tác nhân Phản ứng của hệ thống
+Chuỗi sự kiện 
+chính
+1. Chọn yêu cầu cần xem xét.
+3. Đối chiếu thông tin và chọn 
+Duyệt.
+2. Hiển thị chỉ số cũ, chỉ số đề 
+nghị, lý do và hóa đơn liên quan.
+4. Kiểm tra lại trạng thái yêu cầu, 
+chỉ số, khoản thu và bản ghi kỳ 
+sau.
+5. Tính lại sản lượng, tiền điện và 
+thuế theo biểu giá và thuế suất 
+gốc. Lưu chỉ số, hóa đơn và trạng 
+thái Đã duyệt cùng lúc, đồng thời 
+lưu vết thay đổi.
+Luồng thay 
+thế
+Chọn Từ chối và nhập lý do. Lưu trạng thái Từ chối kèm lý do. 
+Giữ nguyên chỉ số và hóa đơn.
+Ngoại lệ Yêu cầu không còn chờ duyệt, 
+hóa đơn đã phát sinh khoản thu, 
+công tơ đã có bản ghi kỳ sau hoặc 
+lưu thất bại.
+Báo lý do, giữ nguyên dữ liệu 
+nghiệp vụ nếu lần duyệt không 
+thành công.
+Mức độ sử 
+dụng
+Khi có yêu cầu điều chỉnh.
+
+PAGE 31
+26
+b) Biểu đồ tuần tự
+Hình 2.15. Biểu đồ tuần tự – Duyệt yêu cầu điều chỉnh chỉ số
+c) Biểu đồ hoạt động
+
+PAGE 32
+27
+Hình 2.16. Biểu đồ hoạt động – Duyệt yêu cầu điều chỉnh chỉ số
+
+PAGE 33
+28
+2.5. Thiết kế cơ sở dữ liệu
+Dựa trên kết quả phân tích tác nhân, ca sử dụng và quy trình nghiệp vụ, hệ 
+thống được thiết kế theo mô hình cơ sở dữ liệu quan hệ và sử dụng hệ quản trị cơ sở 
+dữ liệu SQL Server. Thiết kế gồm 15 bảng lưu tài khoản, hồ sơ sử dụng điện, phân 
+công ghi điện, chỉ số công tơ, biểu giá, hóa đơn, giao dịch thu và yêu cầu điều 
+chỉnh.
+Trong các bảng dưới đây, PK là khóa chính, FK là khóa ngoại, IDENTITY là 
+giá trị tự tăng, UNIQUE là ràng buộc duy nhất và CHECK là ràng buộc kiểm tra. 
+Trường bắt buộc không được nhận NULL. Các điều kiện liên quan đến nhiều bản 
+ghi hoặc nhiều bảng được kiểm tra khi thực hiện nghiệp vụ.
+2.5.1. Người dùng
+Tên bảng lưu trong CSDL: NGUOI_DUNG.
+Lưu tài khoản và vai trò của nhân viên chi nhánh.
+Bảng 2.8. Thiết kế bảng người dùng
+Tên trường Kiểu dữ 
+liệu
+Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của tài khoản.
+TenDangNhap varchar(50) Bắt buộc, 
+UNIQUE
+Tên đăng nhập duy nhất.
+MatKhauBam varchar(255) Bắt buộc Giá trị băm mật khẩu.
+HoTen nvarchar(10
+0)
+Bắt buộc Họ tên nhân viên.
+VaiTro tinyint Bắt buộc, CHECK 
+từ 1 đến 4
+1 quản lý, 2 ghi điện, 3 
+nghiệp vụ, 4 thu ngân.
+HoatDong bit Bắt buộc, mặc 
+định 1
+Cho phép hoặc khóa đăng 
+nhập.
+2.5.2. Khách hàng
+Tên bảng lưu trong CSDL: KHACH_HANG.
+Lưu thông tin người đứng tên sử dụng điện.
+Bảng 2.9. Thiết kế bảng khách hàng
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của khách hàng.
+HoTen nvarchar(100) Bắt buộc Họ tên khách hàng.
+DienThoai varchar(20) Cho phép NULL Số điện thoại liên hệ.
+DiaChiLienHe nvarchar(250) Cho phép NULL Địa chỉ liên hệ của khách hàng.
+
+PAGE 34
+29
+2.5.3. Tuyến ghi điện
+Tên bảng lưu trong CSDL: TUYEN_GHI_DIEN.
+Nhóm các điểm sử dụng theo địa bàn để phân công ghi điện.
+Bảng 2.10. Thiết kế bảng tuyến ghi điện
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, 
+IDENTITY
+Mã nội bộ của tuyến.
+MaTuyen varchar(20) Bắt buộc, 
+UNIQUE
+Mã tuyến dùng khi tra cứu.
+TenTuyen nvarchar(100) Bắt buộc Tên tuyến hoặc khu vực.
+HoatDong bit Bắt buộc, mặc 
+định 1
+Cho biết tuyến còn được sử 
+dụng.
+2.5.4. Kỳ ghi điện
+Tên bảng lưu trong CSDL: KY_GHI_DIEN.
+Lưu kỳ theo tháng và thời gian thực hiện ghi chỉ số.
+Bảng 2.11. Thiết kế bảng kỳ ghi điện
+Tên trường Kiểu dữ 
+liệu
+Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của kỳ.
+Thang tinyint Bắt buộc, CHECK từ 
+1 đến 12
+Tháng của kỳ ghi điện.
+Nam smallint Bắt buộc, CHECK > 
+0
+Năm của kỳ ghi điện. Cặp 
+Thang và Nam là duy nhất.
+NgayBatDauGh
+i
+date Bắt buộc Ngày bắt đầu ghi điện.
+NgayKetThucG
+hi
+date Bắt buộc, ≥ 
+NgayBatDauGhi
+Ngày cuối cho phép ghi 
+trong kỳ.
+2.5.5. Phiên bản giá
+Tên bảng lưu trong CSDL: PHIEN_BAN_GIA.
+Lưu biểu giá theo nhóm sử dụng và thời gian áp dụng.
+Bảng 2.12. Thiết kế bảng phiên bản giá
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã phiên bản biểu giá.
+TenBieuGia nvarchar(100) Bắt buộc Tên hiển thị của biểu giá.
+NhomGia varchar(20) Bắt buộc Cùng tập giá trị với 
+NhomGia trong 
+HOP_DONG.
+TuNgay date Bắt buộc Ngày bắt đầu áp dụng.
+
+PAGE 35
+30
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+DenNgay date NULL hoặc ≥ 
+TuNgay
+Ngày cuối áp dụng. NULL 
+nếu chưa xác định.
+ThueSuat decimal(5,2) Bắt buộc, từ 0 
+đến 100
+Thuế suất theo phần trăm. 
+Ví dụ 8,00 tương ứng 8%.
+2.5.6. Điểm sử dụng
+Tên bảng lưu trong CSDL: DIEM_SU_DUNG.
+Lưu địa điểm nhận điện cùng khách hàng và tuyến phụ trách.
+Bảng 2.13. Thiết kế bảng điểm sử dụng
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của điểm sử 
+dụng.
+CustomerID int Bắt buộc, FK đến
+KHACH_HANG
+Khách hàng quản lý điểm 
+sử dụng.
+RouteID int Bắt buộc, FK đến
+TUYEN_GHI_DIEN
+Tuyến ghi điện của điểm 
+sử dụng.
+DiaChi nvarchar(250) Bắt buộc Địa chỉ lắp đặt và sử dụng 
+điện.
+HoatDong bit Bắt buộc, mặc định 1 Xác định điểm còn trong 
+phạm vi ghi điện.
+2.5.7. Hợp đồng
+Tên bảng lưu trong CSDL: HOP_DONG.
+Lưu thông tin hợp đồng và mục đích sử dụng điện.
+Bảng 2.14. Thiết kế bảng hợp đồng
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của hợp đồng.
+MaHopDong varchar(30) Bắt buộc, UNIQUE Mã hợp đồng dùng để tra 
+cứu.
+PointID int Bắt buộc, FK đến
+DIEM_SU_DUNG
+Điểm sử dụng ghi trên hợp 
+đồng.
+NhomGia varchar(20) Bắt buộc Nhóm giá theo mục đích sử 
+dụng, ví dụ SINH_HOAT.
+NgayHieuLuc date Bắt buộc Ngày hợp đồng bắt đầu có 
+hiệu lực.
+NgayKetThuc date NULL hoặc ≥ 
+NgayHieuLuc
+Ngày cuối hiệu lực. NULL 
+nếu chưa xác định.
+Các hợp đồng của cùng một điểm sử dụng không được chồng lấn thời gian 
+hiệu lực. Ngày kết thúc, nếu có, được tính vào thời gian hiệu lực.
+
+PAGE 36
+31
+2.5.8. Công tơ
+Tên bảng lưu trong CSDL: CONG_TO.
+Lưu thông tin công tơ và thời gian lắp đặt tại điểm sử dụng.
+Bảng 2.15. Thiết kế bảng công tơ
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của công tơ.
+PointID int Bắt buộc, FK 
+đến
+DIEM_SU_DU
+NG
+Điểm lắp đặt công tơ.
+Serial varchar(50) Bắt buộc, 
+UNIQUE
+Số sê-ri thiết bị.
+NgayLap date Bắt buộc Ngày lắp công tơ.
+NgayThao date NULL hoặc ≥ 
+NgayLap
+NULL khi công tơ chưa 
+được tháo.
+ChiSoBanDau decimal(12,3) Bắt buộc, ≥ 0 Chỉ số đầu tiên, đơn vị 
+kWh.
+Mỗi điểm sử dụng có tối đa một công tơ đang lắp. Các mốc lắp và tháo được 
+đối chiếu để tránh chồng lấn lịch sử thiết bị.
+2.5.9. Phân công tuyến
+Tên bảng lưu trong CSDL: PHAN_CONG_TUYEN.
+Lưu nhân viên phụ trách từng tuyến trong từng kỳ.
+Bảng 2.16. Thiết kế bảng phân công tuyến
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của phân 
+công.
+PeriodID int Bắt buộc, FK đến
+KY_GHI_DIEN
+Kỳ được phân công.
+RouteID int Bắt buộc, FK đến
+TUYEN_GHI_DIEN
+Tuyến được giao. Cặp 
+PeriodID và RouteID 
+là duy nhất.
+NguoiDuocGiao
+ID
+int Bắt buộc, FK đến
+NGUOI_DUNG.
+Tài khoản có vai trò 
+nhân viên ghi điện.
+
+PAGE 37
+32
+2.5.10. Chỉ số công tơ
+Tên bảng lưu trong CSDL: CHI_SO_CONG_TO.
+Lưu số liệu ghi điện và kết quả kiểm tra từng công tơ trong kỳ.
+Bảng 2.17. Thiết kế bảng chỉ số công tơ
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của bản ghi.
+MeterID int Bắt buộc, FK đến
+CONG_TO
+Công tơ được ghi chỉ số.
+PeriodID int Bắt buộc, FK đến
+KY_GHI_DIEN
+Kỳ ghi điện. Cặp 
+MeterID và PeriodID là 
+duy nhất.
+NguoiGhiID int Bắt buộc, FK đến
+NGUOI_DUNG
+Nhân viên gửi bản ghi.
+NgayGhi date Bắt buộc Ngày ghi thực tế, thuộc 
+thời gian ghi của kỳ.
+ChiSoDauKy decimal(12,3) Bắt buộc, ≥ 0 Lấy từ kỳ trước hoặc chỉ 
+số ban đầu khi ghi lần 
+đầu.
+ChiSoCuoiKy decimal(12,3) Bắt buộc, ≥ 
+ChiSoDauKy
+Chỉ số nhập tại thời 
+điểm ghi.
+GhiChu nvarchar(250) Cho phép NULL Ghi chú hiện trường.
+TrangThai tinyint Bắt buộc, CHECK 
+từ 0 đến 2
+0 chờ xác nhận, 1 đã xác 
+nhận, 2 trả lại.
+NguoiXuLyID int NULL, FK đến
+NGUOI_DUNG
+Nhân viên nghiệp vụ xác 
+nhận hoặc trả lại.
+ThoiDiemXuLy datetime2(0) Cho phép NULL Thời điểm xác nhận 
+hoặc trả lại.
+LyDoTraLai nvarchar(250) Bắt buộc khi trả lại Lý do để nhân viên ghi 
+điện sửa và gửi lại.
+Khi ghi điện, hệ thống kiểm tra phân công theo tuyến và kỳ. Bản ghi đã xác 
+nhận chỉ được sửa qua quy trình duyệt điều chỉnh.
+
+PAGE 38
+33
+2.5.11. Mức giá
+Tên bảng lưu trong CSDL: MUC_GIA.
+Lưu giới hạn sản lượng và đơn giá theo từng bậc.
+Bảng 2.18. Thiết kế bảng mức giá
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của mức giá.
+TariffID int Bắt buộc, FK đến
+PHIEN_BAN_GI
+A
+Phiên bản chứa mức 
+giá.
+Bac tinyint Bắt buộc, > 0 Số thứ tự bậc. Cặp 
+TariffID và Bac là duy 
+nhất.
+MucTu decimal(12,3) Bắt buộc, ≥ 0 Ngưỡng dưới của bậc 
+tính theo kWh.
+MucDen decimal(12,3) NULL hoặc > 
+MucTu
+Ngưỡng trên. NULL 
+đối với bậc cuối.
+DonGia decimal(12,2) Bắt buộc, > 0 Đơn giá tính bằng 
+đồng/kWh.
+Các bậc bắt đầu từ 0 kWh, nối tiếp nhau tại các ngưỡng và chỉ bậc cuối được 
+để trống MucDen. Hai phiên bản cùng nhóm giá không được chồng lấn thời gian áp 
+dụng. Phiên bản đã lập hóa đơn và các bậc tương ứng được giữ để tính lại khi cần.
+2.5.12. Hóa đơn
+Tên bảng lưu trong CSDL: HOA_DON.
+Lưu kết quả tính tiền và căn cứ tính của hóa đơn đã lập.
+Bảng 2.19. Thiết kế bảng hóa đơn
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của hóa 
+đơn.
+ContractID int Bắt buộc, FK đến
+HOP_DONG
+Hợp đồng được tính 
+tiền.
+ReadingID int Bắt buộc, FK đến
+CHI_SO_CONG_TO, 
+UNIQUE
+Bản ghi chỉ số làm căn 
+cứ lập hóa đơn.
+TariffID int Bắt buộc, FK đến
+PHIEN_BAN_GIA
+Phiên bản biểu giá đã 
+áp dụng.
+NgayLap datetime2(0) Bắt buộc Thời điểm lập hóa 
+đơn.
+ThueSuatApDung decimal(5,2) Bắt buộc, từ 0 đến 100 Thuế suất tại thời 
+điểm lập hóa đơn.
+
+PAGE 39
+34
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+TienTruocThue decimal(18,0) Bắt buộc, ≥ 0 Tổng thành tiền của 
+các bậc, tính bằng 
+đồng.
+TienThue decimal(18,0) Bắt buộc, ≥ 0 Tiền thuế sau khi làm 
+tròn đến đồng.
+TongTien decimal(18,0) Bắt buộc, bằng tiền trước 
+thuế cộng tiền thuế
+Tổng tiền khách hàng 
+phải nộp.
+Hóa đơn sử dụng hợp đồng của điểm đặt công tơ và biểu giá theo nhóm sử 
+dụng đã chọn. Trong cùng kỳ, mỗi điểm chỉ có một hóa đơn. Trạng thái thanh toán 
+được xác định từ tổng tiền và các khoản đã thu.
+2.5.13. Chi tiết hóa đơn
+Tên bảng lưu trong CSDL: CHI_TIET_HOA_DON.
+Lưu kết quả tính tiền theo từng bậc để đối chiếu.
+Bảng 2.20. Thiết kế bảng chi tiết hóa đơn
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của dòng chi 
+tiết.
+InvoiceID int Bắt buộc, FK đến
+HOA_DON
+Hóa đơn chứa dòng chi 
+tiết.
+TariffLineID int Bắt buộc, FK đến
+MUC_GIA
+Mức giá sử dụng. Cặp 
+InvoiceID và 
+TariffLineID là duy nhất.
+SanLuong decimal(12,3) Bắt buộc, > 0 Số kWh được tính theo 
+bậc này.
+DonGiaApDung decimal(12,2) Bắt buộc, > 0 Đơn giá đã dùng khi tính 
+tiền.
+ThanhTien decimal(18,0) Bắt buộc, ≥ 0 Sản lượng nhân đơn giá, 
+làm tròn đến đồng.
+Mức giá của mỗi dòng phải thuộc phiên bản giá trên hóa đơn. Tiền trước 
+thuế bằng tổng thành tiền từng dòng. Tiền thuế được tính từ tiền trước thuế và thuế 
+suất áp dụng.
+
+PAGE 40
+35
+2.5.14. Giao dịch thu
+Tên bảng lưu trong CSDL: GIAO_DICH_THU.
+Lưu giao dịch thu đủ tiền trong một lần cho hóa đơn. Không ghi nhận thanh toán 
+từng phần.
+Bảng 2.21. Thiết kế bảng giao dịch thu
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của giao 
+dịch thu.
+InvoiceID int Bắt buộc, FK đến
+HOA_DON
+Hóa đơn được thanh 
+toán.
+NguoiThuID int Bắt buộc, FK đến
+NGUOI_DUNG
+Tài khoản thu ngân.
+NgayThu datetime2(0) Bắt buộc Ngày và giờ ghi nhận 
+nộp tiền.
+SoTien decimal(18,0) Bắt buộc, > 0 Số tiền thu bằng toàn 
+bộ số còn phải thu; 
+không hỗ trợ thu từng 
+phần.
+HinhThuc nvarchar(30) Cho phép NULL Hình thức thanh toán 
+được ghi nhận nội bộ.
+Hệ thống yêu cầu số tiền thu bằng toàn bộ số còn phải thu. Khoản thu được 
+lưu trong cùng giao dịch cơ sở dữ liệu với bước kiểm tra số dư, nhằm ngăn thu 
+thiếu, thu thừa hoặc thu trùng.
+2.5.15. Yêu cầu điều chỉnh
+Tên bảng lưu trong CSDL: YEU_CAU_DIEU_CHINH.
+Lưu yêu cầu và kết quả duyệt điều chỉnh chỉ số đã lập hóa đơn.
+Bảng 2.22. Thiết kế bảng yêu cầu điều chỉnh
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ID int PK, IDENTITY Mã nội bộ của yêu 
+cầu.
+InvoiceID int Bắt buộc, FK đến
+HOA_DON
+Hóa đơn có chỉ số 
+cần điều chỉnh.
+ChiSoCu decimal(12,3) Bắt buộc, ≥ 0 Chỉ số cuối kỳ trước 
+khi đề nghị thay đổi.
+ChiSoDeNghi decimal(12,3) Bắt buộc, ≥ 0 và 
+khác ChiSoCu
+Chỉ số cuối kỳ đề 
+nghị thay thế.
+LyDo nvarchar(500) Bắt buộc Lý do yêu cầu điều 
+chỉnh.
+NguoiYeuCauID int Bắt buộc, FK đến
+NGUOI_DUNG
+Nhân viên nghiệp vụ 
+gửi yêu cầu.
+
+PAGE 41
+36
+Tên trường Kiểu dữ liệu Điều kiện Ghi chú
+ThoiDiemYeuCa
+u
+datetime2(0) Bắt buộc Thời điểm gửi yêu 
+cầu.
+TrangThai tinyint Bắt buộc, CHECK 
+từ 0 đến 2
+0 chờ duyệt, 1 đã 
+duyệt, 2 từ chối.
+NguoiDuyetID int NULL, FK đến
+NGUOI_DUNG.
+Quản lý xử lý yêu 
+cầu.
+ThoiDiemXuLy datetime2(0) Cho phép NULL Thời điểm duyệt 
+hoặc từ chối.
+LyDoTuChoi nvarchar(500) Bắt buộc khi từ chối Giải thích quyết định 
+từ chối.
+Mỗi hóa đơn có tối đa một yêu cầu chờ duyệt. Khi gửi và khi duyệt, hệ thống 
+kiểm tra hóa đơn chưa có khoản thu, công tơ chưa có bản ghi ở kỳ sau và chỉ số đề 
+nghị không thấp hơn chỉ số đầu kỳ. 
+
+PAGE 42
+37
+2.5.16. Biểu đồ ERD
+Hình 2.17. Biểu đồ thực thể và mối quan hệ (ERD)
+
+PAGE 43
+38
+2.5.17. Mối quan hệ giữa các bảng
+Một khách hàng có nhiều điểm sử dụng điện. Một tuyến ghi điện có nhiều điểm sử 
+dụng.
+Một điểm sử dụng có thể có nhiều hợp đồng và công tơ theo thời gian.
+Một kỳ có nhiều phân công tuyến. Mỗi phân công gắn một tuyến với một nhân 
+viên ghi điện trong kỳ.
+Một công tơ có nhiều bản ghi chỉ số qua các kỳ. Trong một kỳ, mỗi công tơ có tối 
+đa một bản ghi.
+Một phiên bản biểu giá có nhiều mức giá. Mỗi hóa đơn tham chiếu một biểu giá, 
+một hợp đồng và một bản ghi chỉ số.
+Một bản ghi chỉ số có tối đa một hóa đơn. Một hóa đơn có nhiều dòng chi tiết, tối 
+đa một giao dịch thu đủ tiền và có thể có các yêu cầu điều chỉnh trước thanh toán.
+Tài khoản người dùng gắn với phân công, bản ghi chỉ số, khoản thu và yêu cầu 
+điều chỉnh theo vai trò của từng nhân viên.
+
+PAGE 44
+39
+2.6. Thiết kế giao diện
+Dưới đây là các phác thảo của một số giao diện chính trong hệ thống
+2.6.1. Giao diện đăng nhập
+Hình 2.18. Thiết kế giao diện đăng nhập
+2.6.2. Giao diện quản lý hồ sơ sử dụng điện
+Hình 2.19. Thiết kế giao diện quản lý hồ sơ
+
+PAGE 45
+40
+Hình 2.20. Thiết kế biểu mẫu tạo hồ sơ
+2.6.3. Giao diện kỳ ghi điện và phân công tuyến
+Hình 2.21. Thiết kế giao diện kỳ ghi điện
+
+PAGE 46
+41
+2.6.4. Giao diện ghi và xác nhận chỉ số
+Hình 2.22. Thiết kế giao diện xác nhận chỉ số
+2.6.5. Giao diện hóa đơn và thanh toán
+Hình 2.23. Thiết kế giao diện hóa đơn và thanh toán
+
+PAGE 47
+42
+CHƯƠNG III. CÀI ĐẶT PHẦN MỀM
+3.1. Công cụ và môi trường phát triển
+Phần mềm được xây dựng bằng C# trên .NET 10, sử dụng Windows Forms 
+và SQL Server. Visual Studio được lựa chọn để tổ chức solution, thiết kế biểu mẫu, 
+biên dịch và gỡ lỗi trong cùng môi trường. Windows Forms phù hợp với ứng dụng 
+quản lý nội bộ chạy trên Windows, có nhiều màn hình nhập liệu, bảng danh sách và 
+chức năng in.
+SQL Server lưu thông tin hồ sơ, công tơ, kỳ ghi, biểu giá, chỉ số, hóa đơn và 
+giao dịch thu. Ứng dụng truy cập dữ liệu qua Microsoft.Data.SqlClient; các thao tác 
+xác nhận chỉ số, lập hóa đơn và thu tiền sử dụng giao dịch để giữ dữ liệu nhất quán. 
+Trong môi trường chạy thử của dự án, SQL Server được khởi tạo bằng Docker 
+Compose.
+3.2. Cấu trúc thư mục chính
+
+PAGE 48
+43
+Bảng 3.1. Cấu trúc thư mục chính của phần mềm
+Thư mục / tệp Nội dung chính
+QuanLyDien.slnx; 
+QuanLyDien/Program.cs
+Solution và điểm khởi chạy ứng dụng.
+QuanLyDien/Forms/ LoginForm, MainForm và các tệp Designer: đăng nhập, 
+khung điều hướng và hiển thị trang theo vai trò.
+QuanLyDien/Features Các nhóm chức năng: hồ sơ, biểu giá, kỳ ghi, chỉ số, hóa 
+đơn, điều chỉnh, báo cáo và tài khoản. 
+OperationsService kiểm tra quyền và điều phối thao tác 
+nghiệp vụ.
+QuanLyDien/Data/Reposito
+ries
+Truy vấn, lưu dữ liệu và gọi thủ tục SQL; 
+SqlConnectionFactory trong Data tạo kết nối cơ sở dữ 
+liệu.
+QuanLyDien/Domain; 
+DemoData
+Kiểu nhóm giá và vai trò người dùng được sử dụng 
+chung trong ứng dụng.
+QuanLyDien/Ui Các thành phần dùng chung: trang danh sách, hộp nhập 
+liệu, bảng chi tiết, giao diện báo cáo và InvoicePrinter 
+để xem trước, in hóa đơn.
+Theo cấu trúc trên, UI tiếp nhận thao tác, lớp nghiệp vụ kiểm tra quyền và dữ 
+liệu, sau đó repository làm việc với SQL Server. Các thành phần giao diện dùng 
+chung thông qua thư mục /Ui để các trang hồ sơ, chỉ số và hóa đơn có cách tìm 
+kiếm, chọn bản ghi và không phải code lại bố cục giống nhau.
+
+PAGE 49
+44
+3.3. Kết quả đạt được
+Dưới đây sẽ trình bày kết quả đạt được sau khi lập trình và chạy thử chương trình.
+Luồng thực hiện được trình bày cho hồ sơ khách hàng Nguyễn Tùng Dương 
+trong kỳ 12/2026, từ tạo hồ sơ đến thu tiền và in hóa đơn. Hệ thống đã có kỳ ghi từ 
+ngày 01/12/2026 đến 31/12/2026; tuyến CG-T02 - Dịch Vọng Hậu - Cầu Giấy.
+Hồ sơ Nguyễn Tùng Dương được tạo mới ở bước đầu, sử dụng hợp đồng 
+CG26-HD-126, công tơ CG26-CT-126, địa chỉ nhập khi tạo là 33 Dịch Vọng Hậu, 
+Cầu Giấy, Hà Nội; ngày hiệu lực và lắp đặt 10/12/2026, chỉ số ban đầu 0 kWh. Sau 
+khi lưu, hệ thống sinh mã khách hàng PD01HM0002010. Hóa đơn phát sinh trong 
+luồng này có mã HD-3005, được lập ngày 10/12/2026.
+Biểu giá sử dụng là “Sinh hoạt từ 01/11/2026 - QĐ 2892/QĐ-BCT”, phiên 
+bản mới nhất đang lưu trong CSDL, có hiệu lực từ 01/11/2026 và chưa có ngày kết 
+thúc. Biểu giá gồm năm bậc với các ngưỡng 100, 200, 400, 700 kWh; đơn giá lần 
+lượt 1.901, 2.289, 2.894, 3.456 và 3.844 đồng/kWh; thuế suất 8%. Chỉ số cuối kỳ 
+nhập là 350 kWh, tương ứng sản lượng tiêu thụ là 350 kWh. 
+3.3.1. Tạo mới hồ sơ sử dụng điện
+Nhân viên nghiệp vụ đăng nhập bằng tài khoản nghiepvu, mở Hồ sơ và chọn 
+Tạo hồ sơ. Nhập họ tên Nguyễn Tùng Dương, địa chỉ 33 Dịch Vọng Hậu; chọn 
+tuyến CG-T02 - Dịch Vọng Hậu - Cầu Giấy. Nhập mã hợp đồng CG26-HD-126, 
+nhóm giá Sinh hoạt, serial công tơ CG26-CT-126, chỉ số ban đầu 0 kWh và ngày 
+hiệu lực, lắp đặt 10/12/2026. Nhập số điện thoại 0353102408; các thông tin định 
+danh và ngân hàng không cung cấp được để trống. Chọn Lưu, sau đó chọn hồ sơ 
+vừa tạo để kiểm tra mã khách hàng tự sinh và liên kết giữa khách hàng, điểm sử 
+dụng, hợp đồng và công tơ.
+
+PAGE 50
+45
+Hình 3.1. Tạo mới hồ sơ sử dụng điện
+3.3.2. Kiểm tra biểu giá, kỳ ghi điện và phân công tuyến
+Quản lý đăng nhập bằng quanly, mở Biểu giá và chọn “Sinh hoạt từ 
+01/11/2026 - QĐ 2892/QĐ-BCT” để đối chiếu năm đơn giá và thuế suất 8%. Tại 
+Kỳ ghi điện, chọn kỳ 12/2026 đã có, kiểm tra ngày bắt đầu 01/12/2026 và ngày kết 
+thúc 31/12/2026. Trong chi tiết phân công, tuyến CG-T02 - Dịch Vọng Hậu - Cầu 
+Giấy đã được giao cho ghidien; giữ nguyên phân công này, không tạo lại kỳ hoặc 
+giao trùng tuyến. Công tơ CG26-CT-126 thuộc hồ sơ mới sẽ được hiển thị cho nhân 
+viên phụ trách tuyến khi tra cứu danh sách chỉ số.
+Hình 3.2. Kỳ ghi điện và phân công tuyến
+
+PAGE 51
+46
+3.3.3. Nhập chỉ số công tơ
+Nhân viên ghidien đăng nhập, mở Chỉ số, lọc kỳ 12/2026, tuyến CG-T02 -
+Dịch Vọng Hậu - Cầu Giấy và trạng thái Chưa ghi. Tìm công tơ CG26-CT-126 của 
+Nguyễn Tùng Dương, chọn Nhập chỉ số, nhập cuối kỳ 350 rồi chọn Lưu. Với chỉ số 
+đầu kỳ 0, hệ thống tính sản lượng 350 kWh và chuyển bản ghi sang Chờ xác nhận. 
+Ngày ghi được hệ thống ghi nhận khi lưu và phải nằm trong khoảng ghi điện của 
+kỳ. Hóa đơn chưa được tạo ở bước này.
+Hình 3.3. Nhập chỉ số và gửi chờ xác nhận
+3.3.4. Xác nhận chỉ số và lập hóa đơn
+Nhân viên nghiệp vụ đăng nhập lại bằng nghiepvu, mở Chỉ số, lọc kỳ 
+12/2026 và trạng thái Chờ xác nhận. Chọn Nguyễn Tùng Dương, công tơ CG26-
+CT-126, đối chiếu đầu kỳ 0, cuối kỳ 350 và sản lượng 350 kWh. Bấm Xác nhận và 
+chấp nhận thông báo lập hóa đơn. Hệ thống áp dụng phiên bản giá có hiệu lực cho 
+kỳ, lập hóa đơn và chuyển chỉ số sang Đã xác nhận; bản ghi không còn được sửa 
+trực tiếp. Nếu phát hiện số liệu sai trước khi xác nhận, nhân viên chọn Trả lại và ghi 
+rõ lý do.
+
+PAGE 52
+47
+Hình 3.4. Xác nhận chỉ số công tơ
+3.3.5. Tra cứu và kiểm tra tiền điện
+Mở Hóa đơn, lọc kỳ 12/2026 và tìm Nguyễn Tùng Dương hoặc hợp đồng 
+CG26-HD-126. Chọn hóa đơn vừa lập để kiểm tra biểu giá “Sinh hoạt từ 
+01/11/2026 - QĐ 2892/QĐ-BCT” và các dòng tính: 100 kWh × 1.901 đồng = 
+190.100 đồng; 100 kWh × 2.289 đồng = 228.900 đồng; 150 kWh × 2.894 đồng = 
+434.100 đồng. Tiền trước thuế là 853.100 đồng, thuế 8% là 68.248 đồng và tổng 
+tiền 921.348 đồng. Hóa đơn hiển thị Chưa thanh toán, còn phải thu 921.348 đồng. 
+Hệ thống sinh hóa đơn HD-3005, lập ngày 10/12/2026; mã này được dùng thống 
+nhất khi thanh toán và in.
+Hình 3.5. Chi tiết hóa đơn tiền điện
+
+PAGE 53
+48
+3.3.6. Ghi nhận thanh toán toàn bộ hóa đơn
+Thu ngân đăng nhập bằng thungan, mở Hóa đơn, lọc kỳ 12/2026 và tìm hợp 
+đồng CG26-HD-126 của Nguyễn Tùng Dương. Chọn hóa đơn HD-3005 còn phải 
+thu 921.348 đồng, bấm Thu tiền, chọn Tiền mặt rồi chọn Lưu. Hệ thống thu toàn bộ 
+921.348 đồng trong một lần, không cho ghi nhận khoản nộp thiếu. Khi thành công, 
+trạng thái chuyển thành Đã thanh toán, còn phải thu 0 đồng và xuất hiện giao dịch 
+thu với hình thức Tiền mặt, ngày thu do hệ thống ghi nhận. Chọn đồng ý khi hệ 
+thống hỏi in hóa đơn cho khách hàng.
+Hình 3.6. Thu đủ tiền hóa đơn trong một lần
+3.3.7. Xem trước và in hóa đơn thanh toán
+Sau khi thu tiền, chọn đồng ý in trên thông báo hoặc chọn lại hóa đơn của 
+Nguyễn Tùng Dương và bấm In hóa đơn. Tại bản xem trước, kiểm tra họ tên, địa 
+chỉ 33 Dịch Vọng Hậu, hợp đồng CG26-HD-126, công tơ CG26-CT-126, kỳ 
+12/2026, sản lượng 350 kWh, tổng tiền 921.348 đồng và thông tin đã thanh toán. 
+Bản in hiển thị mã khách hàng PD01HM0002010, mã hóa đơn HD-3005 và số hóa 
+đơn 00003005; hình thức thanh toán là tiền mặt. Chọn máy in hoặc Microsoft Print 
+to PDF để xuất hóa đơn. Hồ sơ, chỉ số đã xác nhận, hóa đơn và giao dịch thu được 
+giữ lại để tra cứu.
+
+PAGE 54
+49
+Hình 3.7. Xem trước hóa đơn sau thanh toán
+Trường hợp khách hàng không trả đủ, hệ thống không ghi nhận thu từng 
+phần và giữ hóa đơn chưa thanh toán. Theo quy tắc nghiệp vụ bổ sung, chi nhánh 
+thực hiện xử lý ngừng cấp điện đối với trường hợp không hoàn thành thanh toán. 
+Phiên bản hiện tại chưa tự động cắt điện theo công nợ; chức năng Ngừng cấp điện 
+trong Hồ sơ đang yêu cầu thanh toán hết nợ và hoàn tất chỉ số trước khi ngừng. Vì 
+vậy, xử lý cắt điện do nợ tiền là nội dung cần bổ sung, không thuộc kết quả đã cài 
+đặt và trình bày ở trên.
+
+PAGE 55
+50
+3.4. Kiểm thử các chức năng chính
+Các bảng dưới đây trình bày ca kiểm thử cho các UC chính theo mẫu: mã ca, 
+mục tiêu, dữ liệu đầu vào, kết quả mong đợi, kết quả thực tế và trạng thái. Kết quả 
+thực tế và trạng thái Pass được trình bày dưới dạng kết quả minh họa phục vụ báo 
+cáo môn học; chưa phải biên bản thực thi kiểm thử trên môi trường chạy thực tế.
+3.4.1. Đăng nhập và phân quyền
+Bảng 3.2. Kiểm thử – Đăng nhập và phân quyền
+Mã 
+TC
+Mục 
+tiêu
+Dữ liệu đầu 
+vào
+Kết quả mong 
+đợi
+Kết quả thực tế Trạn
+g thái
+AUT
+H-01
+Đăng 
+nhập hợp 
+lệ
+nghiepvu; mật 
+khẩu 123456; 
+tài khoản hoạt 
+động
+Mở màn hình 
+theo vai trò 
+nghiệp vụ
+Đăng nhập, hiển 
+thị chức năng 
+nghiệp vụ
+Pass
+AUT
+H-02
+Từ chối 
+sai mật 
+khẩu
+Tên đăng 
+nhập đúng; 
+mật khẩu sai
+Báo lỗi; không 
+mở phiên làm 
+việc
+Thông báo đăng 
+nhập không hợp lệ
+Pass
+AUT
+H-03
+Giới hạn 
+quyền
+Đăng nhập 
+thungan
+Không có mục 
+ghi và xác nhận 
+chỉ số
+Không hiển thị 
+mục Chỉ số
+Pass
+
+PAGE 56
+51
+3.4.2. Hồ sơ và kỳ ghi điện
+Bảng 3.3. Kiểm thử – Hồ sơ và kỳ ghi điện
+Mã 
+TC
+Mục 
+tiêu
+Dữ liệu đầu 
+vào
+Kết quả mong 
+đợi
+Kết quả thực tế Trạn
+g thái
+PRO
+-01
+Tạo hồ 
+sơ hợp lệ
+Họ tên, địa 
+chỉ, tuyến; 
+hợp đồng và 
+serial mới; 
+đầu kỳ 0
+Lưu hồ sơ, hợp 
+đồng và công tơ 
+liên kết
+Hồ sơ xuất hiện, 
+thông tin liên kết 
+đầy đủ
+Pass
+PRO
+-02
+Chặn hồ 
+sơ trùng
+Mã hợp đồng 
+hoặc serial đã 
+tồn tại
+Báo trùng; 
+không tạo hồ sơ 
+mới
+Thông báo mã đã 
+tồn tại
+Pass
+PER￾01
+Tạo kỳ 
+hợp lệ
+Khoảng ngày 
+hợp lệ; tháng 
+chưa tồn tại
+Tạo kỳ mới 
+đúng tháng, 
+năm
+Kỳ mới hiển thị 
+trên danh sách
+Pass
+PER￾02
+Chặn kỳ 
+trùng
+Tháng, năm 
+đã có kỳ
+Không lưu 
+thêm kỳ trùng
+Báo dữ liệu kỳ đã 
+tồn tại
+Pass
+PER￾03
+Phân 
+công 
+tuyến
+Kỳ, tuyến hoạt 
+động, nhân 
+viên ghi điện
+Lưu phân công; 
+nhân viên thấy 
+công tơ tuyến 
+đó
+Chi tiết kỳ hiển thị 
+đúng phân công
+Pass
+
+PAGE 57
+52
+3.4.3. Ghi và xác nhận chỉ số
+Bảng 3.4. Kiểm thử – Ghi và xác nhận chỉ số
+Mã 
+TC
+Mục 
+tiêu
+Dữ liệu đầu 
+vào
+Kết quả mong 
+đợi
+Kết quả thực tế Trạn
+g thái
+REA
+D-01
+Ghi chỉ 
+số hợp lệ
+Đầu 0; cuối 
+350; đúng kỳ 
+và phân công
+Sản lượng 350; 
+Chờ xác nhận
+Lưu chỉ số và 
+trạng thái đúng
+Pass
+REA
+D-02
+Chặn chỉ 
+số giảm
+Đầu 100; cuối 
+90
+Không lưu; yêu 
+cầu kiểm tra chỉ 
+số
+Báo cuối kỳ phải 
+từ đầu kỳ trở lên
+Pass
+REA
+D-03
+Trả lại 
+chỉ số
+Bản ghi chờ 
+xác nhận; có 
+lý do
+Chuyển Trả lại; 
+cho nhân viên 
+ghi sửa
+Lưu lý do và hiển 
+thị Trả lại
+Pass
+REA
+D-04
+Xác 
+nhận, 
+tính tiền
+350 kWh; giá 
+minh họa; 
+VAT 8%
+Đã xác nhận; 
+tổng hóa đơn 
+921.348 đ
+Hóa đơn có đúng 
+chi tiết bậc và 
+tổng tiền
+Pass
+
+PAGE 58
+53
+3.4.4. Thanh toán và in hóa đơn
+Bảng 3.5. Kiểm thử – Thanh toán và in hóa đơn
+Mã 
+TC
+Mục 
+tiêu
+Dữ liệu đầu 
+vào
+Kết quả mong 
+đợi
+Kết quả thực tế Trạn
+g thái
+PAY
+-01
+Thu đủ 
+một lần
+Hóa đơn còn 
+921.348 đ; 
+Tiền mặt
+Thu 921.348 đ; 
+số dư 0; Đã 
+thanh toán
+Giao dịch thu và 
+trạng thái được 
+cập nhật
+Pass
+PAY
+-02
+Chặn thu 
+thiếu 
+hoặc 
+thừa
+Gọi nghiệp vụ 
+thu với 
+900.000 hoặc 
+950.000 đ; 
+còn 921.348 đ
+Từ chối; không 
+tạo giao dịch 
+thu
+Báo phải thanh 
+toán toàn bộ một 
+lần
+Pass
+PAY
+-03
+Chặn thu 
+trùng
+Hóa đơn đã 
+thanh toán đủ
+Không tạo thêm 
+giao dịch thu
+Không còn thao 
+tác Thu tiền; chặn 
+ghi trùng
+Pass
+PRI
+NT￾01
+Xem 
+trước, in 
+hóa đơn
+Hóa đơn đã 
+thu; có máy 
+in/PDF
+Mở bản xem 
+trước với nội 
+dung đúng
+Hiển thị hóa đơn 
+và cho chọn in
+Pass
+
+PAGE 59
+54
+DANH MỤC BẢNG BIỂU
+Bảng 1.1. Tính tiền điện theo bậc cho sản lượng 350 kWh ...................................................4
+Bảng 2.1. Đặc tả use case – Tạo biểu giá điện....................................................................11
+Bảng 2.2. Đặc tả use case – Tạo kỳ ghi điện .......................................................................13
+Bảng 2.3. Đặc tả use case – Ghi chỉ số công tơ ..................................................................15
+Bảng 2.4. Đặc tả use case – Xác nhận chỉ số công tơ .........................................................17
+Bảng 2.5. Đặc tả use case – Thanh toán hóa đơn ...............................................................20
+Bảng 2.6. Đặc tả use case – Yêu cầu điều chỉnh chỉ số.......................................................23
+Bảng 2.7. Đặc tả use case – Duyệt yêu cầu điều chỉnh chỉ số.............................................25
+Bảng 2.8. Thiết kế bảng người dùng....................................................................................28
+Bảng 2.9. Thiết kế bảng khách hàng....................................................................................28
+Bảng 2.10. Thiết kế bảng tuyến ghi điện..............................................................................29
+Bảng 2.11. Thiết kế bảng kỳ ghi điện...................................................................................29
+Bảng 2.12. Thiết kế bảng phiên bản giá ..............................................................................29
+Bảng 2.13. Thiết kế bảng điểm sử dụng...............................................................................30
+Bảng 2.14. Thiết kế bảng hợp đồng .....................................................................................30
+Bảng 2.15. Thiết kế bảng công tơ ........................................................................................31
+Bảng 2.16. Thiết kế bảng phân công tuyến..........................................................................31
+Bảng 2.17. Thiết kế bảng chỉ số công tơ..............................................................................32
+Bảng 2.18. Thiết kế bảng mức giá .......................................................................................33
+Bảng 2.19. Thiết kế bảng hóa đơn .......................................................................................33
+Bảng 2.20. Thiết kế bảng chi tiết hóa đơn ...........................................................................34
+Bảng 2.21. Thiết kế bảng giao dịch thu ...............................................................................35
+Bảng 2.22. Thiết kế bảng yêu cầu điều chỉnh ......................................................................35
+Bảng 3.1. Cấu trúc thư mục chính của phần mềm...............................................................43
+Bảng 3.2. Kiểm thử – Đăng nhập và phân quyền ................................................................50
+Bảng 3.3. Kiểm thử – Hồ sơ và kỳ ghi điện .........................................................................51
+Bảng 3.4. Kiểm thử – Ghi và xác nhận chỉ số .....................................................................52
+Bảng 3.5. Kiểm thử – Thanh toán và in hóa đơn.................................................................53
+
+PAGE 60
+55
+DANH MỤC HÌNH ẢNH
+Hình 1.1. Phiếu đề nghị cấp điện...........................................................................................1
+Hình 1.2. Hợp đồng mua bán điện.........................................................................................2
+Hình 1.3. Mẫu hóa đơn tiền điện ...........................................................................................5
+Hình 2.1. Biểu đồ use case tổng quát ....................................................................................9
+Hình 2.2. Phân rã các use case ...........................................................................................10
+Hình 2.3. Biểu đồ tuần tự – Tạo biểu giá điện.....................................................................12
+Hình 2.4. Biểu đồ hoạt động – Tạo biểu giá điện................................................................12
+Hình 2.5. Biểu đồ tuần tự – Tạo kỳ ghi điện........................................................................14
+Hình 2.6. Biểu đồ hoạt động – Tạo kỳ ghi điện ...................................................................14
+Hình 2.7. Biểu đồ tuần tự – Ghi chỉ số công tơ ...................................................................16
+Hình 2.8. Biểu đồ hoạt động – Ghi chỉ số công tơ...............................................................16
+Hình 2.9. Biểu đồ tuần tự – Xác nhận chỉ số công tơ..........................................................18
+Hình 2.10. Biểu đồ hoạt động – Xác nhận chỉ số công tơ ...................................................19
+Hình 2.11. Biểu đồ tuần tự – Thanh toán hóa đơn ..............................................................21
+Hình 2.12. Biểu đồ hoạt động – Thanh toán hóa đơn..........................................................21
+Hình 2.13. Biểu đồ tuần tự – Yêu cầu điều chỉnh chỉ số......................................................24
+Hình 2.14. Biểu đồ hoạt động – Yêu cầu điều chỉnh chỉ số .................................................24
+Hình 2.15. Biểu đồ tuần tự – Duyệt yêu cầu điều chỉnh chỉ số............................................26
+Hình 2.16. Biểu đồ hoạt động – Duyệt yêu cầu điều chỉnh chỉ số.......................................27
+Hình 2.17. Biểu đồ thực thể và mối quan hệ (ERD) ............................................................37
+Hình 2.18. Thiết kế giao diện đăng nhập.............................................................................39
+Hình 2.19. Thiết kế giao diện quản lý hồ sơ ........................................................................39
+Hình 2.20. Thiết kế biểu mẫu tạo hồ sơ ...............................................................................40
+Hình 2.21. Thiết kế giao diện kỳ ghi điện ............................................................................40
+Hình 2.22. Thiết kế giao diện xác nhận chỉ số.....................................................................41
+Hình 2.23. Thiết kế giao diện hóa đơn và thanh toán..........................................................41
+Hình 3.1. Tạo mới hồ sơ sử dụng điện.................................................................................45
+Hình 3.2. Kỳ ghi điện và phân công tuyến...........................................................................45
+Hình 3.3. Nhập chỉ số và gửi chờ xác nhận.........................................................................46
+Hình 3.4. Xác nhận chỉ số công tơ.......................................................................................47
+Hình 3.5. Chi tiết hóa đơn tiền điện.....................................................................................47
+Hình 3.6. Thu đủ tiền hóa đơn trong một lần ......................................................................48
+Hình 3.7. Xem trước hóa đơn sau thanh toán......................................................................49
